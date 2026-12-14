@@ -374,7 +374,7 @@ function LookingForGroup.lfglist_apis(LFGList)
 end
 
 function LookingForGroup.IsLookingForGroupEnabled()
-	local lfggroupenabled = C_LFGList.IsLookingForGroupEnabled
+	local lfggroupenabled = C_LFGList.IsPremadeGroupFinderEnabled or C_LFGList.IsLookingForGroupEnabled
 	if lfggroupenabled then
 		return lfggroupenabled()
 	end
@@ -390,7 +390,9 @@ end
 LookingForGroup.C_LFGList =
 {
 CreateListing = function(createData)
-	if LookingForGroup.db.profile.api_wod_createlisting then
+	-- The positional CreateListing signature was removed in 8.0. Keep the
+	-- fallback only for clients old enough to still use it.
+	if LookingForGroup.db.profile.api_wod_createlisting and select(4, GetBuildInfo()) < 80000 then
 		local activityIDs = createData.activityIDs
 		local activityid
 		if type(activityIDs) == "table" then
@@ -443,6 +445,154 @@ function LookingForGroup.getActivityIDsInTable(tb, infos)
 		end
 	end
 	return activityIDs, infos
+end
+
+-- LFG entry/search-result tables now expose activityIDs as a list. Older
+-- clients (and a few addon-owned tables) still use a singular activityID.
+function LookingForGroup.getActivityIDFromInfo(info)
+	if info == nil then
+		return nil
+	end
+	local activityIDs = info.activityIDs
+	if activityIDs and activityIDs[1] then
+		return activityIDs[1]
+	end
+	return info.activityID
+end
+
+function LookingForGroup.hasActivityID(info, activityID)
+	if info == nil or activityID == nil then
+		return false
+	end
+	local activityIDs = info.activityIDs
+	if activityIDs then
+		for i = 1, #activityIDs do
+			if activityIDs[i] == activityID then
+				return true
+			end
+		end
+	end
+	return info.activityID == activityID
+end
+
+-- C_LFGList.GetSearchResultMemberInfo was replaced by
+-- C_LFGList.GetSearchResultPlayerInfo returning a single table.
+function LookingForGroup.GetSearchResultPlayerInfo(searchResultID, memberIndex)
+	local getPlayerInfo = C_LFGList.GetSearchResultPlayerInfo
+	if getPlayerInfo then
+		return getPlayerInfo(searchResultID, memberIndex)
+	end
+	local getMemberInfo = C_LFGList.GetSearchResultMemberInfo
+	if getMemberInfo then
+		local role, class, classLocalized, spec = getMemberInfo(searchResultID, memberIndex)
+		if role == nil and class == nil then
+			return nil
+		end
+		return {
+			assignedRole = role,
+			classFilename = class,
+			className = classLocalized,
+			specName = spec,
+		}
+	end
+end
+
+-- Compatibility wrappers for APIs whose old global aliases now live in
+-- Blizzard_Deprecated* and require loadDeprecationFallbacks.
+function LookingForGroup.SendChatMessage(...)
+	local sendChatMessage = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
+	if sendChatMessage then
+		return sendChatMessage(...)
+	end
+end
+
+function LookingForGroup.SendTell(name)
+	local sendTell = (ChatFrameUtil and ChatFrameUtil.SendTell) or ChatFrame_SendTell
+	if sendTell then
+		return sendTell(name)
+	end
+end
+
+function LookingForGroup.AddIgnore(name)
+	local addIgnore = (C_FriendList and C_FriendList.AddIgnore) or AddIgnore
+	if addIgnore then
+		return addIgnore(name)
+	end
+end
+
+function LookingForGroup.AddMessageEventFilter(event, func)
+	local addFilter = (ChatFrameUtil and ChatFrameUtil.AddMessageEventFilter) or ChatFrame_AddMessageEventFilter
+	return addFilter(event, func)
+end
+
+function LookingForGroup.GetCombatLogEventInfo()
+	local getEventInfo = (C_CombatLog and C_CombatLog.GetCurrentEventInfo) or CombatLogGetCurrentEventInfo
+	if getEventInfo then
+		return getEventInfo()
+	end
+end
+
+-- The global FrameXML helper SetDesaturation(region, desaturated) was removed
+-- in 12.1.0; the region method it wrapped is still available.
+function LookingForGroup.SetDesaturation(region, desaturated)
+	if not region then
+		return
+	end
+	if region.SetDesaturated then
+		return region:SetDesaturated(desaturated and true or false)
+	elseif SetDesaturation then
+		return SetDesaturation(region, desaturated)
+	end
+end
+
+-- COMBAT_LOG_EVENT and COMBAT_LOG_EVENT_UNFILTERED are restricted events as of
+-- 12.0; the client errors when an addon tries to register them. Return true
+-- only when the registration was accepted so callers can fall back to polling.
+function LookingForGroup.RegisterCombatLogEvent(addon, callback)
+	if not (addon and addon.RegisterEvent) then
+		return false
+	end
+	local ok = pcall(addon.RegisterEvent, addon, "COMBAT_LOG_EVENT_UNFILTERED", callback)
+	return ok
+end
+
+function LookingForGroup.UninviteUnit(name)
+	local uninviteUnit = (C_PartyInfo and C_PartyInfo.UninviteUnit) or UninviteUnit
+	if uninviteUnit then
+		return uninviteUnit(name)
+	end
+end
+
+-- Build the table accepted by the current C_LFGList.CreateListing /
+-- C_LFGList.UpdateListing APIs from any older entry-shaped table.
+function LookingForGroup.getCreateListingData(info, overrides)
+	info = info or {}
+	local activityIDs = info.activityIDs
+	if activityIDs == nil then
+		local activityID = info.activityID
+		activityIDs = activityID and { activityID } or {}
+	end
+	local data =
+	{
+		activityIDs = activityIDs,
+		questID = info.questID,
+		isAutoAccept = info.isAutoAccept or info.autoAccept,
+		isCrossFactionListing = info.isCrossFactionListing or info.crossFactionListing,
+		isPrivateGroup = info.isPrivateGroup or info.privateGroup,
+		newPlayerFriendly = info.newPlayerFriendly,
+		playstyle = info.playstyle,
+		generalPlaystyle = info.generalPlaystyle,
+		requiredDungeonScore = info.requiredDungeonScore,
+		requiredItemLevel = info.requiredItemLevel,
+		requiredPvpRating = info.requiredPvpRating,
+		voiceMode = info.voiceMode,
+	}
+	if overrides then
+		for k, v in pairs(overrides) do
+			data[k] = v
+		end
+	end
+	return data
 end
 
 

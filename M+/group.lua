@@ -112,7 +112,7 @@ LFG_OPT:push("m+",{
 					C_LFGList.RemoveListing()
 					return
 				end
-				local activityID,groupID,key_level_number =  C_LFGList.GetOwnedKeystoneActivityAndGroupAndLevel()
+				local activityID,groupID,key_level_number =  C_LFGList.GetOwnedKeystoneActivityAndGroupAndLevel(false)
 				if not activityID then
 					LFG_OPT.expected(disable_text)
 					return
@@ -196,7 +196,8 @@ LFG_OPT:push("m+",{
 				C_MythicPlus.RequestRewards()
 				local t = {}
 				local C_MythicPlus = C_MythicPlus
-				if C_MythicPlus.IsWeeklyRewardAvailable() then
+				local hasAvailableRewards = (C_WeeklyRewards and C_WeeklyRewards.HasAvailableRewards) or C_MythicPlus.IsWeeklyRewardAvailable
+				if hasAvailableRewards and hasAvailableRewards() then
 					t[#t+1] = "|cff00ff00"
 					t[#t+1] = CLAIM_REWARD
 					t[#t+1] = "|r\n"
@@ -437,7 +438,7 @@ local function is_mplus_elitist_applicant_impl(applicantID,i,mplus_elitist_level
 end
 
 LFG_OPT.RegisterSimpleApplicantFilter("s",function(applicantID,i,profile,mplus_elitist_level,entryinfo)
-	local activityid = entryinfo.activityID
+	local activityid = LookingForGroup.getActivityIDFromInfo(entryinfo)
 	if activityid == 1016 or activityid == 1017 then
 		-- work around tazavesh bug
 		if not is_mplus_elitist_applicant_impl(applicantID,i,mplus_elitist_level,1016) or

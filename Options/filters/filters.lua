@@ -185,7 +185,6 @@ end
 function LookingForGroup_Options.ExecuteFilter(bts,tb,results,filter_options,first)
 	local profile = LookingForGroup_Options.db.profile
 	LookingForGroup_Options.Execute(bts,tb,"filters",C_LFGList.GetSearchResultInfo,results,filter_options,first)
-	local C_LFGList_ReportSearchResult = C_LFGList.ReportSearchResult
 	wipe(tb)
 	local band = bit.band
 	local bor = bit.bor

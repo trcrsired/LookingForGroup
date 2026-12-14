@@ -211,7 +211,7 @@ AceGUI:RegisterWidgetType("LFG_OPT_CRE",function()
 					local C_LFGList_GetSearchResultInfo = C_LFGList.GetSearchResultInfo
 					for i=1,#val do
 						local info = C_LFGList_GetSearchResultInfo(val[i])
-						if info.activityID == current_activity then
+						if LookingForGroup.hasActivityID(info, current_activity) then
 							if #concat_tb ~= 0 then
 								concat_tb[#concat_tb+1]= "\n"
 							end

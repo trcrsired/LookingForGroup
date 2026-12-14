@@ -75,12 +75,14 @@ end,function(profile)
 end)
 
 LookingForGroup_Options.RegisterSimpleFilter("find",function(info,profile,classroleinfo)
-	local C_LFGList_GetSearchResultMemberInfo = C_LFGList.GetSearchResultMemberInfo
+	local GetSearchResultPlayerInfo = LookingForGroup.GetSearchResultPlayerInfo
 	local id = info.searchResultID
 	local bit_band = bit.band
 	for i=1,info.numMembers do
-		local role, class = C_LFGList_GetSearchResultMemberInfo(id,i)
-		local classroletb = classroleinfo[class]
+		local memberInfo = GetSearchResultPlayerInfo(id,i)
+		local role = memberInfo and memberInfo.assignedRole
+		local class = memberInfo and memberInfo.classFilename
+		local classroletb = class and classroleinfo[class]
 		if classroletb then
 			if role == "TANK" then
 				if bit_band(classroletb,1)==1 then
@@ -196,7 +198,7 @@ end)
 
 LookingForGroup_Options.RegisterSimpleApplicantFilter("s",function(id,pos,profile)
 	local entry = C_LFGList.GetActiveEntryInfo()
-	local ratinginfo = C_LFGList.GetApplicantPvpRatingInfoForListing(id,pos,entry.activityID)
+	local ratinginfo = C_LFGList.GetApplicantPvpRatingInfoForListing(id,pos,LookingForGroup.getActivityIDFromInfo(entry))
 	if ratinginfo then
 		if leader_rating_info.rating and leader_rating_info.rating > 784 then
 			return 1

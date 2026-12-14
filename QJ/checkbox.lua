@@ -17,7 +17,7 @@ local function GetSearchEntryMenu(aid)
 					end
 					local name = SocialQueueUtil_GetRelationshipInfo(select(8,C_SocialQueue.GetGroupInfo(id)))
 					if name then
-						ChatFrame_SendTell(name)
+						LookingForGroup.SendTell(name)
 					end
 				end,
 				notCheckable = true

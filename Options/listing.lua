@@ -18,16 +18,17 @@ function LookingForGroup_Options.listing(activity,playstyle,s,filters,back_list,
 		end
 	end
 	local listing
+	local entryinfo
 	if LFGList.HasActiveEntryInfo() then
-		local info = LFGList.GetActiveEntryInfo()
-		local actv = info.activityID
+		entryinfo = LFGList.GetActiveEntryInfo()
+		local actv = LookingForGroup.getActivityIDFromInfo(entryinfo)
 		activity = actv
 		listing = LFGList.UpdateListing
 		if quest_id == nil and LFGListFrame.EntryCreation.Name:GetText()=="" then
 			expected(LFG_LIST_MUST_HAVE_NAME)
 			return
 		end
-		LookingForGroup_Options:SendMessage("LFG_LIST_OR_UPDATE",activity,info)
+		LookingForGroup_Options:SendMessage("LFG_LIST_OR_UPDATE",activity,entryinfo)
 	else
 		listing = LFGList.CreateListing
 		if quest_id == nil and LFGListFrame.EntryCreation.Name:GetText()=="" then
@@ -36,7 +37,7 @@ function LookingForGroup_Options.listing(activity,playstyle,s,filters,back_list,
 		end
 	end
 	local listingresult = false
-	if LookingForGroup.db.profile.api_wod_createlisting then
+	if LookingForGroup.db.profile.api_wod_createlisting and select(4, GetBuildInfo()) < 80000 then
 		listingresult = listing(activity,s.minimum_item_level or 0,s.minimum_honor_level or 0,s.auto_accept or false,s.private or false,quest_id,
 	s.minimum_dungeon_score or 0,s.minimum_pvp_score or 0,playstyle,not s.notcrossfactiongroup)
 	else
@@ -46,7 +47,8 @@ function LookingForGroup_Options.listing(activity,playstyle,s,filters,back_list,
 		else
 			activitytb = {activity}
 		end
-		listingresult = listing({
+		local listingdata =
+		{
 			activityIDs = activitytb,
 			questID = quest_id,
 			isAutoAccept = s.auto_accept,
@@ -55,9 +57,12 @@ function LookingForGroup_Options.listing(activity,playstyle,s,filters,back_list,
 			playstyle = playstyle,
 			requiredDungeonScore = s.minimum_dungeon_score,
 			requiredItemLevel = s.minimum_item_level,
-			requiredHonorLevel = s.minimum_honor_level,
-			requiredPvpRating = s.minimum_honor_level,
-		})
+			requiredPvpRating = s.minimum_pvp_score,
+		}
+		if listing == LFGList.UpdateListing then
+			listingdata = LookingForGroup.getCreateListingData(entryinfo, listingdata)
+		end
+		listingresult = listing(listingdata)
 	end
 	if listingresult then
 		if not active then

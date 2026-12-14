@@ -10,7 +10,7 @@ local LFGListSearchReporter =
 {
 	func = function(self, id)
 		LFGList_ReportListing(id)	
-		--C_LFGList.ReportSearchResult(...)
+		--C_LFGList.ReportGroupAsAdvertisement(...)
 	end,
 	notCheckable = true,
 }
@@ -132,7 +132,7 @@ local function GetSearchEntryMenu(resultID)
 			{
 				text = WHISPER_LEADER,
 				func = function(_, id)
-					applysearchresultinfo(id,"leaderName",ChatFrame_SendTell)
+					applysearchresultinfo(id,"leaderName",LookingForGroup.SendTell)
 				end,
 			}),
 			{
@@ -185,40 +185,40 @@ local function GetSearchEntryMenu(resultID)
 						return
 					end
 					local leaderName = info.leaderName
-					local activityID = info.activityID
+					local activityID = LookingForGroup.getActivityIDFromInfo(info)
 					if leaderName then
 						if activityID == 1253 then -- Amirdrassil M
-							SendChatMessage(raid_achievement(19351),"WHISPER",nil,leaderName)
+							LookingForGroup.SendChatMessage(raid_achievement(19351),"WHISPER",nil,leaderName)
 						end
 
 						if activityID == 1252 or activityID == 1251 then -- Amirdrassil N/H
-							SendChatMessage(raid_achievement(19351,19350),"WHISPER",nil,leaderName)
+							LookingForGroup.SendChatMessage(raid_achievement(19351,19350),"WHISPER",nil,leaderName)
 						end
 
 						if activityID == 1237 then -- Aberrus M
-							SendChatMessage(raid_achievement(18254),"WHISPER",nil,leaderName)
+							LookingForGroup.SendChatMessage(raid_achievement(18254),"WHISPER",nil,leaderName)
 						end
 
 						if activityID == 1235 or activityID == 1236 then -- Aberrus N/H
-							SendChatMessage(raid_achievement(18254,18253),"WHISPER",nil,leaderName)
+							LookingForGroup.SendChatMessage(raid_achievement(18254,18253),"WHISPER",nil,leaderName)
 						end
 
 						if activityID == 1191 then -- Vault of the Incarnates M
-							SendChatMessage(raid_achievement(17108),"WHISPER",nil,leaderName)
+							LookingForGroup.SendChatMessage(raid_achievement(17108),"WHISPER",nil,leaderName)
 						end
 
 						if activityID == 1189 or activityID == 1190 then -- Vault of the Incarnates N/H
-							SendChatMessage(raid_achievement(17108,17107),"WHISPER",nil,leaderName)
+							LookingForGroup.SendChatMessage(raid_achievement(17108,17107),"WHISPER",nil,leaderName)
 						end
 
 						if activityID == 6 then -- 2 Bots vs 2 Bots
-							SendChatMessage(botting_achievement(1159,true),"WHISPER",nil,leaderName)
+							LookingForGroup.SendChatMessage(botting_achievement(1159,true),"WHISPER",nil,leaderName)
 						end
 						if activityID == 7 then -- 3 Bots vs 3 Bots
-							SendChatMessage(botting_achievement(5267,true),"WHISPER",nil,leaderName)
+							LookingForGroup.SendChatMessage(botting_achievement(5267,true),"WHISPER",nil,leaderName)
 						end
 						if activityID == 19 then -- Rated Bots
-							SendChatMessage(botting_achievement(5356,true)..botting_achievement(5267,true),"WHISPER",nil,leaderName)	-- Rated Bots + 3 Bots vs 3 Bots
+							LookingForGroup.SendChatMessage(botting_achievement(5356,true)..botting_achievement(5267,true),"WHISPER",nil,leaderName)	-- Rated Bots + 3 Bots vs 3 Bots
 						end
 					end
 				end
@@ -376,7 +376,7 @@ end
 local localizedSpecNameToIndex = LookingForGroup_Options.localizedSpecNameToIndex
 
 local function init_roles(id,numMembers)
-	local C_LFGList_GetSearchResultMemberInfo = C_LFGList.GetSearchResultMemberInfo
+	local GetSearchResultPlayerInfo = LookingForGroup.GetSearchResultPlayerInfo
 	for i=1,GetNumClasses() do
 		tank_tb[i]={0,{}}
 		healer_tb[i]={0,{}}
@@ -384,9 +384,14 @@ local function init_roles(id,numMembers)
 	end
 	local tank,healer,damager = 0,0,0
 	for i = 1, numMembers do
-		local role, class, class_localized, spec = C_LFGList_GetSearchResultMemberInfo(id,i)
-		local class_id = classes[class]
-		local specIndex = localizedSpecNameToIndex[class_id][spec]
+		local memberInfo = GetSearchResultPlayerInfo(id,i)
+		local role = memberInfo and memberInfo.assignedRole
+		local class = memberInfo and memberInfo.classFilename
+		local class_localized = memberInfo and memberInfo.className
+		local spec = memberInfo and memberInfo.specName
+		local class_id = class and classes[class]
+		local specIndex = class_id and localizedSpecNameToIndex[class_id] and localizedSpecNameToIndex[class_id][spec]
+		if role and class_id then
 		if role == "TANK" then
 			local tb = tank_tb[class_id]
 			if specIndex then
@@ -426,6 +431,7 @@ local function init_roles(id,numMembers)
 			end
 			tb[1] = tb[1] + 1
 			damager = damager + 1
+		end
 		end
 	end
 	return tank,healer,damager,tank_tb,healer_tb,damager_tb,classes
@@ -516,20 +522,11 @@ function LookingForGroup_Options.updatetitle(obj)
 
 		local playstyle = info.playstyle
 		if playstyle ~= 0 then
-			local playstyleString = C_LFGList.GetPlaystyleString(playstyle, activity_infotb)
---[[
-			if LookingForGroup.db.profile.hardware then
-				if playstyle == 1 then
-					playstyleString=GUILD_PLAYSTYLE_CASUAL
-				elseif playstyle == 2 then
-					playstyleString=GUILD_PLAYSTYLE_MODERATE
-				elseif playstyle == 3 then
-					playstyleString=GUILD_PLAYSTYLE_HARDCORE
-				end
-			else
-				playstyleString = C_LFGList.GetPlaystyleString(playstyle, activity_infotb);
+			local generalPlaystyle = info.generalPlaystyle
+			if generalPlaystyle == nil and Enum.LFGEntryGeneralPlaystyle then
+				generalPlaystyle = Enum.LFGEntryGeneralPlaystyle.None
 			end
-]]
+			local playstyleString = C_LFGList.GetPlaystyleString(playstyle, generalPlaystyle, activity_infotb)
 			if playstyleString and playstyleString ~= "" then
 				concat_tb[#concat_tb+1] = "\n|cff8080cc"
 				concat_tb[#concat_tb+1] = playstyleString
@@ -672,7 +669,7 @@ function LookingForGroup_Options.disable(obj,disabled)
 		obj.frame:Disable()
 		local r,g,b = obj.text:GetTextColor()
 		obj.text:SetTextColor(r,g,b,0.55)
-		SetDesaturation(obj.check, true)
+		LookingForGroup.SetDesaturation(obj.check, true)
 		if obj.desc then
 			r,g,b = obj.desc:GetTextColor()
 			obj.desc:SetTextColor(r,g,b,0.55)
@@ -682,9 +679,9 @@ function LookingForGroup_Options.disable(obj,disabled)
 		local r,g,b = obj.text:GetTextColor()
 		obj.text:SetTextColor(r,g,b,1)
 		if obj.tristate and obj.checked == nil then
-			SetDesaturation(obj.check, true)
+			LookingForGroup.SetDesaturation(obj.check, true)
 		else
-			SetDesaturation(obj.check, false)
+			LookingForGroup.SetDesaturation(obj.check, false)
 		end
 		if obj.desc then
 			r,g,b = obj.desc:GetTextColor()

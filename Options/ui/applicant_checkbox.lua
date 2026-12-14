@@ -83,7 +83,7 @@ local function GetApplicantMemberMenu(LFGList,applicantID, memberIdx)
 			func = function(_, id,memberIdx)
 				local applicantName = LFGList.GetApplicantMemberInfo(id,memberIdx)
 				if applicantName then
-					ChatFrame_SendTell(applicantName)
+					LookingForGroup.SendTell(applicantName)
 				end
 			end}),
 			{
@@ -134,7 +134,7 @@ local function GetApplicantMemberMenu(LFGList,applicantID, memberIdx)
 					LFGListApplicanter:new({text = PLAYER,func = function(_,id,memberIdx)
 						local applicantName = LFGList.GetApplicantMemberInfo(id,memberIdx)
 						if applicantName then
-							AddIgnore(applicantName)
+							LookingForGroup.AddIgnore(applicantName)
 						end
 						LFGList.DeclineApplicant(id)
 					end}),
@@ -403,7 +403,7 @@ local function on_enter(self)
 	GameTooltip:ClearLines()
 	GameTooltip:AddDoubleLine(ID,val,nil,nil,nil,0.5,0.5,0.8)
 	local entry = applicantInfo.activeEntryInfo
-	local activityID = entry.activityID
+	local activityID = LookingForGroup.getActivityIDFromInfo(entry)
 	local LFGList = applicantInfo.LFGList
 	local GetApplicantDungeonScoreForListing = LFGList.GetApplicantDungeonScoreForListing
 	local tooltip_show_dungeonscore_info = LookingForGroup_Options.tooltip_show_dungeonscore_info

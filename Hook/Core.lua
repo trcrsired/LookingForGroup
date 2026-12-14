@@ -29,7 +29,10 @@ function Hook:OnInitialize()
 	else
 		local EntryCreation = LFGListFrame.EntryCreation
 		local original_description_ontextchanged = EntryCreation.Description.EditBox:GetScript("OnTextChanged")
-		local original_voicechat_oneditfocuslost = EntryCreation.VoiceChat.EditBox:GetScript("OnEditFocusLost")
+		-- 12.1 replaced the free-text voice chat editbox with a voice-mode
+		-- checkbox, so VoiceChat.EditBox may no longer exist.
+		local voicechat_editbox = EntryCreation.VoiceChat and EntryCreation.VoiceChat.EditBox
+		local original_voicechat_oneditfocuslost = voicechat_editbox and voicechat_editbox:GetScript("OnEditFocusLost")
 		LFGListFrame.EntryCreation:HookScript("OnShow",function(EntryCreation)
 			local name,description,voicechat = EntryCreation.Name,EntryCreation.Description,EntryCreation.VoiceChat
 			name:SetScript("OnTextChanged",InputBoxInstructions_OnTextChanged)
@@ -41,17 +44,18 @@ function Hook:OnInitialize()
 			description:ClearAllPoints()
 			description:SetPoint("TOPLEFT",EntryCreation.DescriptionLabel, "BOTTOMLEFT",5,-10)
 			description:SetParent(EntryCreation)
-			local voicechat_editbox = voicechat.EditBox
-			local voicechat_checkbutton = voicechat.CheckButton
-			voicechat_editbox:SetScript("OnEditFocusLost",original_voicechat_oneditfocuslost)
-			voicechat_editbox:ClearAllPoints()
-			voicechat_editbox:SetPoint("RIGHT",voicechat,0,-3)
-			voicechat_editbox:SetParent(voicechat)
-			voicechat_checkbutton:ClearAllPoints()
-			voicechat_checkbutton:SetPoint("LEFT",voicechat,0,0)
+			if voicechat_editbox then
+				local voicechat_checkbutton = voicechat.CheckButton
+				voicechat_editbox:SetScript("OnEditFocusLost",original_voicechat_oneditfocuslost)
+				voicechat_editbox:ClearAllPoints()
+				voicechat_editbox:SetPoint("RIGHT",voicechat,0,-3)
+				voicechat_editbox:SetParent(voicechat)
+				voicechat_checkbutton:ClearAllPoints()
+				voicechat_checkbutton:SetPoint("LEFT",voicechat,0,0)
+				voicechat_checkbutton:Show()
+			end
 			name:Show()
 			description:Show()
-			voicechat_checkbutton:Show()
 			voicechat:Show()
 		end)
 		local SearchBox = LFGListFrame.SearchPanel.SearchBox
@@ -132,7 +136,7 @@ function Hook:QueueStatusEntry_SetUpLFGListApplication(entry,resultID)
 		concat_tb[#concat_tb+1] = partyGUID
 		concat_tb[#concat_tb+1] ="|r"
 	end
-	QueueStatusEntry_SetMinimalDisplay(entry,searchResultInfo.name,QUEUE_STATUS_SIGNED_UP,table.concat(concat_tb))
+	QueueStatusEntry_SetMinimalDisplay(entry,searchResultInfo.name,QUEUED_STATUS_SIGNED_UP or QUEUE_STATUS_SIGNED_UP,table.concat(concat_tb))
 end
 
 function Hook:QueueStatusEntry_SetUpLFGListActiveEntry(entry)
@@ -236,7 +240,7 @@ function Hook:QueueStatusEntry_SetUpLFGListActiveEntry(entry)
 			concat_tb[#concat_tb+1]="|r"
 		end
 	end
-	QueueStatusEntry_SetMinimalDisplay(entry,activeEntryInfo.name,QUEUE_STATUS_LISTED,table.concat(concat_tb))
+	QueueStatusEntry_SetMinimalDisplay(entry,activeEntryInfo.name,QUEUED_STATUS_LISTED or QUEUE_STATUS_LISTED,table.concat(concat_tb))
 end
 
 function Hook.quest_group_onclick(button,key,unknown)

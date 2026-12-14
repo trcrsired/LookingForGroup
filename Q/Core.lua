@@ -76,27 +76,14 @@ local function cofunc(quest_id,secure,gp)
 		end
 
 		local GetInfo = C_QuestLog.GetInfo
-		if GetInfo then
-			for i=1,C_QuestLog.GetNumQuestLogEntries() do
-				local tb=GetInfo(i)
-				if GetInfo(i).questID == quest_id then
-					if secure <= 0 and tb.frequency == 3 then
-						return
-					end
-					questName = tb.title
-					break
+		for i=1,C_QuestLog.GetNumQuestLogEntries() do
+			local tb = GetInfo(i)
+			if tb and tb.questID == quest_id then
+				if secure <= 0 and tb.frequency == 3 then
+					return
 				end
-			end
-		else
-			for i=1,GetNumQuestLogEntries() do
-				local title, level, suggestedGroup, isHeader, isCollapsed, isComplete, frequency, questID, startEvent, displayQuestID, isOnMap, hasLocalPOI, isTask, isBounty, isStory, isHidden, isScaling = GetQuestLogTitle(i)
-				if questID == quest_id then
-					if secure <= 0 and frequency == 3 then
-						return
-					end
-					questName = title
-					break
-				end
+				questName = tb.title
+				break
 			end
 		end
 	end
@@ -119,8 +106,9 @@ local function cofunc(quest_id,secure,gp)
 	{name = questName,
 	secure=secure,
 	in_range = function()
-		if C_TaskQuest.GetDistanceSqToQuest then
-			local distance = C_TaskQuest.GetDistanceSqToQuest(quest_id)
+		local getDistanceSq = (C_QuestLog and C_QuestLog.GetDistanceSqToQuest) or (C_TaskQuest and C_TaskQuest.GetDistanceSqToQuest)
+		if getDistanceSq then
+			local distance = getDistanceSq(quest_id)
 			return not distance or distance < 40000
 		else
 			return true

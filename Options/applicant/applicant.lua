@@ -105,8 +105,8 @@ function LookingForGroup_Options.req_main(auto_accept,filters,back_list,LFGList,
 					set = function(_,val)
 						if LFGList.Util_IsEntryEmpowered() then
 							if LFGList.CanActiveEntryUseAutoAccept() then
-								local info = LFGList.GetActiveEntryInfo()				
-								LFGList.UpdateListing(info.activityID,info.requiredItemLevel,info.requiredHonorLevel,val,info.privateGroup,info.questID)
+								local info = LFGList.GetActiveEntryInfo()
+								LFGList.UpdateListing(LookingForGroup.getCreateListingData(info,{isAutoAccept=val}))
 							else
 								auto_accept = val
 								LookingForGroup_Options:SendMessage("LFG_APPLICANT_LIST_REFRESH")
@@ -180,7 +180,6 @@ function LookingForGroup_Options.req_main(auto_accept,filters,back_list,LFGList,
 		entryinfo.activityIDs = activityIDs
 		entryinfo.activityIDsInfos = activityIDsInfos
 		entryinfo.activityInfo = activityInfo
-		entryinfo.activityID = activityInfo.activityID
 		if not hardware then
 			local duration = entryinfo.duration - 60
 			if duration < 0 then
@@ -222,7 +221,7 @@ function LookingForGroup_Options.req_main(auto_accept,filters,back_list,LFGList,
 				end
 			end
 		elseif yd=="LFG_Relist_Timer" then
-			LFGList.UpdateListing(activityInfo.activityID,entryinfo.requiredItemLevel,entryinfo.requiredHonorLevel,entryinfo.autoAccept,entryinfo.privateGroup,entryinfo.questID)
+			LFGList.UpdateListing(LookingForGroup.getCreateListingData(entryinfo))
 		else
 			wipe(app)
 			wipe(app_invited)

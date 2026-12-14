@@ -62,10 +62,14 @@ local function scan(state,hwscan)
 			log_tb[realm] = log_tb[realm] + 1
 		end
 	end
-	LookingForGroup_CR:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED",function()
-		local timeStamp, event, hideCaster, sourceGUID, sourceName, sourceFlags, sourceRaidFlags, destGUID, destName = CombatLogGetCurrentEventInfo()
-		add_to_log_tb(sourceGUID,sourceName)
-		add_to_log_tb(destGUID,destName)
+	local cleu_registered = LookingForGroup.RegisterCombatLogEvent(LookingForGroup_CR,function()
+		local timeStamp, event, hideCaster, sourceGUID, sourceName, sourceFlags, sourceRaidFlags, destGUID, destName = LookingForGroup.GetCombatLogEventInfo()
+		if sourceGUID then
+			add_to_log_tb(sourceGUID,sourceName)
+		end
+		if destGUID then
+			add_to_log_tb(destGUID,destName)
+		end
 		LookingForGroup.resume(current,2)
 	end)
 	if hwscan then
@@ -120,7 +124,9 @@ local function scan(state,hwscan)
 	if 30 < i then
 		print_result(log_tb,state)
 	end
-	LookingForGroup_CR:UnregisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
+	if cleu_registered then
+		LookingForGroup_CR:UnregisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
+	end
 	timer:Cancel()
 	if hwscan then
 		LookingForGroup_CR:UnregisterEvent("WHO_LIST_UPDATE")

@@ -76,15 +76,13 @@ local function cofunc(npc_id,name,guid)
 	LookingForGroup_Elite:RegisterEvent("LOADING_SCREEN_DISABLED",function()
 		LookingForGroup.resume(current,0)
 	end)
-	local CombatLogGetCurrentEventInfo = CombatLogGetCurrentEventInfo
-	LookingForGroup_Elite:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED",function()
-		local timeStamp, event, hideCaster, sourceGUID, sourceName, sourceFlags, sourceRaidFlags, destGUID, destName, destFlags, destRaidFlags = CombatLogGetCurrentEventInfo()
-		if event == "UNIT_DIED" and destGUID == guid then
+	local death_ticker = C_Timer.NewTicker(1,function()
+		if UnitGUID("target") == guid and UnitIsDead("target") then
 			LookingForGroup.resume(current,0)
 		end
 	end)
 	LookingForGroup.autoloop(parameterstb)
-	LookingForGroup_Elite:UnregisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
+	death_ticker:Cancel()
 	LookingForGroup_Elite:RegisterEvent("LOADING_SCREEN_DISABLED")
 	LookingForGroup_Elite:LOADING_SCREEN_DISABLED()
 end
@@ -105,35 +103,14 @@ function LookingForGroup_Elite:PLAYER_TARGET_CHANGED()
 						return
 					end
 					local i=1
-					local n=0
-					local GetInfo = C_QuestLog.GetInfo
-					if GetInfo then
-						n = C_QuestLog.GetNumQuestLogEntries()
-						while i<=n do
-							local title
-							if GetQuestLogTitle then
-								title = GetQuestLogTitle(i)
-							else
-								title = C_QuestLog.GetInfo(i).title
-							end
-							if title and title:find(name) then
-								break
-							end
-							i=i+1
+					local n = C_QuestLog.GetNumQuestLogEntries()
+					while i<=n do
+						local info = C_QuestLog.GetInfo(i)
+						local title = info and info.title
+						if title and title:find(name) then
+							break
 						end
-					else
-						
-						n=GetNumQuestLogEntries()
-						while i<=n do
-							local info = GetInfo(i)
-							if info then
-								local title = info.title
-								if title and title:find(name) then
-									break
-								end
-							end
-							i=i+1
-						end
+						i=i+1
 					end
 					if n<i then
 						local player_level = UnitLevel("player")

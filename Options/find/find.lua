@@ -448,8 +448,9 @@ LookingForGroup_Options:push("find",{
 					if actv and capable then
 						local activity_infotb = C_LFGList.GetActivityInfoTable(actv)
 						local C_LFGList_GetPlayStyleString = C_LFGList.GetPlaystyleString
+						local generalPlaystyle = Enum.LFGEntryGeneralPlaystyle and Enum.LFGEntryGeneralPlaystyle.None or 0
 						for i=1,4 do
-							local str = C_LFGList_GetPlayStyleString(i-1,activity_infotb)
+							local str = C_LFGList_GetPlayStyleString(i-1,generalPlaystyle,activity_infotb)
 							if str == nil or str:len() == 0 then
 								str=hardware_strings[i+1]
 							end
@@ -1011,14 +1012,14 @@ LookingForGroup_Options:push("find",{
 								end
 							end
 						},
-						vc =
+						vc = LookingForGroup_Options.has_voicechat_editbox and
 						{
 							order = get_order(),
 							name = VOICE_CHAT,
 							type = "input",
 							dialogControl = "LFG_SECURE_VOICE_CHAT_EDITBOX_REFERENCE",
 							width = "full",
-						},
+						} or nil,
 						auto_accept =
 						{
 							order = get_order(),

@@ -32,7 +32,7 @@ local function cofunc()
 				local event = tbl[i]
 				local frames = {GetFramesRegisteredForEvent(event)}
 				SF:RegisterEvent(event,resume,j)
-				ChatFrame_AddMessageEventFilter(event, filter_func)
+				LookingForGroup.AddMessageEventFilter(event, filter_func)
 				for i = 1, #frames do
 					local frame = frames[i]
 					frame:UnregisterEvent(event)
@@ -266,7 +266,7 @@ local function cofunc()
 				SetCVar(cvar,false)
 			end
 			if wmsg then
-				SendChatMessage(wmsg,"WHISPER",nil,player)
+				LookingForGroup.SendChatMessage(wmsg,"WHISPER",nil,player)
 			end
 			while true do
 				tag, event, msg, player, language, arg6, arg7, flag, channelId, channelNum, arg11, arg12, line_id, guid = coroutine.yield()

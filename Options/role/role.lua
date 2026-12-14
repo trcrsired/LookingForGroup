@@ -260,7 +260,7 @@ LookingForGroup_Options.Register("auto_accept","f",function(infos,bts,first,prof
 		return
 	end
 	local entry_info = C_LFGList.GetActiveEntryInfo()
-	local activityID = entry_info.activityID
+	local activityID = LookingForGroup.getActivityIDFromInfo(entry_info)
 	local activity_infotb = C_LFGList.GetActivityInfoTable(activityID)
 	local categoryID, maxPlayers = activity_infotb.categoryID,activity_infotb.maxNumPlayers
 	if categoryID == 1 or entry_info.questID then
@@ -314,7 +314,7 @@ LookingForGroup_Options.Register("auto_accept","f",function(infos,bts,first,prof
 		return
 	end
 	local entry_info = C_LFGList.GetActiveEntryInfo()
-	local activityID = entry_info.activityID
+	local activityID = LookingForGroup.getActivityIDFromInfo(entry_info)
 	local activity_infotb = C_LFGList.GetActivityInfoTable(activityID)
 	local maxPlayers = activity_infotb.maxNumPlayers
 	local numclasses = GetNumClasses()

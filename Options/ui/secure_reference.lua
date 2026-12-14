@@ -1,8 +1,13 @@
 local EntryCreation = LFGListFrame.EntryCreation
-local name,description,voicechat,voicechat_checkbutton = EntryCreation.Name,EntryCreation.Description,EntryCreation.VoiceChat.EditBox,EntryCreation.VoiceChat.CheckButton
+local name,description = EntryCreation.Name,EntryCreation.Description
+-- 12.1 replaced the free-text voice chat editbox with a voice-mode checkbox,
+-- so VoiceChat.EditBox may be nil on newer clients.
+local voicechat = EntryCreation.VoiceChat and EntryCreation.VoiceChat.EditBox
+local voicechat_checkbutton = EntryCreation.VoiceChat and EntryCreation.VoiceChat.CheckButton
 local searchpanel = LFGListFrame.SearchPanel
 local searchbox = searchpanel.SearchBox
 local LookingForGroup_Options = LibStub("AceAddon-3.0"):GetAddon("LookingForGroup_Options")
+LookingForGroup_Options.has_voicechat_editbox = voicechat ~= nil
 
 local methods = {
 	["OnAcquire"] = function(self)
@@ -126,7 +131,9 @@ local function factory(Type,editbox)
 	end, 1)
 end
 
-voicechat:SetScript("OnEditFocusLost",nil)
+if voicechat then
+	voicechat:SetScript("OnEditFocusLost",nil)
+end
 
 description.EditBox:SetScript("OnTextChanged",function(self)
 	if self.cursorOffset == nil then
@@ -137,5 +144,7 @@ end)
 
 factory("LFG_SECURE_NAME_EDITBOX_REFERENCE",name)
 factory("LFG_SECURE_DESCRIPTION_EDITBOX_REFERENCE",description)
-factory("LFG_SECURE_VOICE_CHAT_EDITBOX_REFERENCE",voicechat)
+if voicechat then
+	factory("LFG_SECURE_VOICE_CHAT_EDITBOX_REFERENCE",voicechat)
+end
 factory("LFG_SECURE_SEARCH_BOX_REFERENCE",searchbox)

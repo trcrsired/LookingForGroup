@@ -356,7 +356,7 @@ function LookingForGroup.accepted(tb)
 				for i=1,#invited_tb do
 					local info = C_LFGList.GetSearchResultInfo(invited_tb[i])
 					if info and not info.isDelisted and (warmode_ignore or (info.isWarMode == wm_desired)) then
-						SendChatMessage(ty_pe,"WHISPER",nil,info.leaderName)
+						LookingForGroup.SendChatMessage(ty_pe,"WHISPER",nil,info.leaderName)
 						lfgoked = lfgoked + 1
 					end
 				end
@@ -783,10 +783,7 @@ function LookingForGroup.autoloop(tb)
 			local m = min((q and 40 or 5),n)
 			local n = GetNumGroupMembers()
 			local require_kick
-			local UninviteUnit = UninviteUnit
-			if UninviteUnit == nil then
-				UninviteUnit = C_PartyInfo.UninviteUnit
-			end
+			local uninvite = LookingForGroup.UninviteUnit
 			repeat
 			local u = UnitInRaid("player") and "raid" or "party"
 			for i=1,(u=="party" and m-1 or m) do
@@ -795,7 +792,7 @@ function LookingForGroup.autoloop(tb)
 				local name,server = UnitName(unit)
 				if name and UnitExists(unit) and not UnitIsUnit("player",unit) and (not UnitIsConnected(unit) or (not distance or 1500000 < distance)) then
 					if k==20 then
-						UninviteUnit(unit)
+						uninvite(unit)
 					else
 						require_kick = name.."-"..server
 						break
@@ -805,7 +802,7 @@ function LookingForGroup.autoloop(tb)
 			for i=m+1,n do
 				local unit = u .. i
 				if k==20 then
-					UninviteUnit(unit)
+					uninvite(unit)
 				else
 					require_kick = "Full!"
 					break
@@ -874,7 +871,7 @@ function LookingForGroup.autoloop(tb)
 			if C_LFGList.HasActiveEntryInfo() then
 				if must then
 					local now = C_LFGList.GetActiveEntryInfo()
-					if now.autoAccept ~= must.autoAccept or now.activityID ~= must.activityID or now.questID ~= must.questID then
+					if now.autoAccept ~= must.autoAccept or LookingForGroup.getActivityIDFromInfo(now) ~= LookingForGroup.getActivityIDFromInfo(must) or now.questID ~= must.questID then
 						local isleader = UnitIsGroupLeader("player")
 						if isleader and not profile.hardware and must.autoAccept and must.questID then
 							C_LFGList.RemoveListing()
@@ -882,9 +879,9 @@ function LookingForGroup.autoloop(tb)
 						local quitmessage = "<LFG>LookingForGroup插件已经检测到该团为广告团，请所有人立即退团，防止被工作室举报误封!"
 						if UnitInRaid() then
 							local assist = isleader and UnitIsGroupAssistant("player")
-							SendChatMessage(quitmessage,assist and "RAID_WARNING" or "RAID")
+							LookingForGroup.SendChatMessage(quitmessage,assist and "RAID_WARNING" or "RAID")
 						else
-							SendChatMessage(quitmessage,"PARTY")
+							LookingForGroup.SendChatMessage(quitmessage,"PARTY")
 						end
 						C_PartyInfo_LeaveParty()
 						break

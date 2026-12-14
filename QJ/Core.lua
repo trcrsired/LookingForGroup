@@ -8,7 +8,7 @@ local social_tb = {}
 local filter_options = {"spam"}
 
 local function social_queue_update()
-	local all_groups = C_SocialQueue.GetAllGroups(false)
+	local all_groups = C_SocialQueue.GetAllGroups(false, false)
 	local C_SocialQueue_GetGroupQueues = C_SocialQueue.GetGroupQueues
 	local filter = LookingForGroup_Options.ExecuteSimpleFilter
 	local results = {}

@@ -65,7 +65,7 @@ LookingForGroup_Options:push("solo",
 			func = function()
 				if C_LFGList.HasActiveEntryInfo() and LFGListUtil_IsEntryEmpowered() then
 					local info = C_LFGList.GetActiveEntryInfo()
-					if info.activityID==457 and info.privateGroup then
+					if LookingForGroup.hasActivityID(info,457) and info.privateGroup then
 						C_PartyInfo.LeaveParty()
 					end
 				elseif IsInInstance() and not IsInGroup() then
