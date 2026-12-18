@@ -310,8 +310,13 @@ function LookingForGroup.show_popup(text,tb,attached_frame)
 		local script = tb[i]
 		button:SetScript("OnClick",function()
 			popup.func_tb = nil
-			popup:Hide()
+			-- Run the callback before hiding the popup. Hiding the clicked frame
+			-- first clears the hardware-event / secure context on 12.x and makes
+			-- protected LFG calls fail with ForceTaint_Strong / resume() blocked.
 			script()
+			if LookingForGroup.popup == popup and popup:IsShown() and popup.func_tb == nil then
+				popup:Hide()
+			end
 		end)
 		if i == 1 then
 			button:SetText(tb[0] or CANCEL)
