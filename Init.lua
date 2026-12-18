@@ -140,19 +140,9 @@ function LookingForGroup.SendCRScanWho()
 	return true
 end
 
--- C_LFGList.Search is hardware-event protected on 12.x and cannot run from a
--- coroutine resumed by a UI click (the client reports it at resume()). UI paths
--- call StartSearch directly in the click handler, then enter Search with
--- search_started set to only wait for results.
-function LookingForGroup.StartSearch(category,filters,preferredfilters,crossfactionlisting)
-	C_LFGList.Search(category,filters,preferredfilters,C_LFGList.GetLanguageSearchFilter(),crossfactionlisting)
-end
-
-function LookingForGroup.Search(category,filters,preferredfilters,crossfactionlisting,search_started)
+function LookingForGroup.Search(category,filters,preferredfilters,crossfactionlisting)
 	LookingForGroup:SendMessage("LFG_CORE_FINALIZER",0)
-	if not search_started then
-		LookingForGroup.StartSearch(category,filters,preferredfilters,crossfactionlisting)
-	end
+	C_LFGList.Search(category,filters,preferredfilters,C_LFGList.GetLanguageSearchFilter(),crossfactionlisting)
 	local current = coroutine.running()
 	local function resume(...)
 		LookingForGroup.resume(current,...)

@@ -173,11 +173,7 @@ local function hop()
 	end
 
 	local activityinfo_tb = C_LFGList.GetActivityInfoTable(activity_id)
-	local function prepare_search()
-		C_LFGList.SetSearchToActivity(activity_id)
-		LookingForGroup.StartSearch(activityinfo_tb.categoryID,activityinfo_tb.filters,0,true)
-	end
-	local function search(prepared)
+	local function search()
 		if results_cache and results_cache.activity_id == activity_id then
 			local GetSearchResultInfo = C_LFGList.GetSearchResultInfo
 			while #results_cache ~= 0 do
@@ -193,10 +189,8 @@ local function hop()
 				return #results_cache,results_cache,true
 			end
 		end
-		if not prepared then
-			prepare_search()
-		end
-		local count,results = LookingForGroup.Search(activityinfo_tb.categoryID,activityinfo_tb.filters,0,true,true)
+		C_LFGList.SetSearchToActivity(activity_id)
+		local count,results = LookingForGroup.Search(activityinfo_tb.categoryID,activityinfo_tb.filters,0,true)
 
 		results_cache = results
 		if results_cache then
@@ -213,7 +207,6 @@ local function hop()
 	{
 		name = zone_text,
 		search = search,
-		search_prepare = prepare_search,
 		secure = 1,
 		raid = true
 	}

@@ -135,14 +135,14 @@ local function cofunc(quest_id,secure,gp)
 		local activity_infotb = C_LFGList.GetActivityInfoTable(activityID)
 		local categoryID, iLevel, filters = activity_infotb.categoryID,activity_infotb.ilvlSuggestion,activity_infotb.filters
 		local confirm_keyword = not C_LFGList.CanCreateQuestGroup(quest_id) and tostring(quest_id) or nil
-		local function create_direct()
+		acceptedtb.create= function()
 			local ilvl = 0
 			if confirm_keyword then
 				if math.floor(ilvl) == ilvl then
 					ilvl = ilvl + 0.125
 				end
 				-- Using the new CreateListing API with a table
-				return C_LFGList.CreateListing({
+				C_LFGList.CreateListing({
 					activityIDs = { activityID }, -- Wrap activityID in a table
 					requiredItemLevel = ilvl, -- Set the calculated item level
 					isAutoAccept = true -- Auto-accept enabled
@@ -151,7 +151,7 @@ local function cofunc(quest_id,secure,gp)
 			else
 				C_LFGList.ClearCreationTextFields()
 				-- Using the new CreateListing API with a table and adding quest_id
-				return C_LFGList.CreateListing({
+				C_LFGList.CreateListing({
 					activityIDs = { activityID }, -- Wrap activityID in a table
 					requiredItemLevel = ilvl, -- Set the calculated item level
 					isAutoAccept = true, -- Auto-accept enabled
@@ -160,26 +160,12 @@ local function cofunc(quest_id,secure,gp)
 				})
 			end
 		end
-		acceptedtb.create = function(prepared, result)
-			if prepared then
-				return result
-			end
-			return create_direct()
-		end
-		acceptedtb.create_prepare = create_direct
-		local function prepare_search()
+		acceptedtb.search = function()
 			if not confirm_keyword then
 				C_LFGList.SetSearchToQuestID(quest_id)
 			end
-			LookingForGroup.StartSearch(categoryID,filters,0)
+			return LookingForGroup.Search(categoryID,filters,0)
 		end
-		acceptedtb.search = function(prepared)
-			if not prepared then
-				prepare_search()
-			end
-			return LookingForGroup.Search(categoryID,filters,0,nil,true)
-		end
-		acceptedtb.search_prepare = prepare_search
 		acceptedtb.keyword = confirm_keyword
 	else
 		acceptedtb.keyword = tostring(quest_id)
