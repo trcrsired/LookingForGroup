@@ -4,11 +4,16 @@ local L = LibStub("AceLocale-3.0"):GetLocale("LookingForGroup")
 local ABANDON_TUTORIAL_AREA = rawget(L, "Abandon Tutorial Area") or "Abandon Tutorial Area"
 
 local function solo_list_group(instance_leave)
-	-- This runs directly from the clickable button / popup callback, so the
-	-- hardware-event context is valid for SetEntryTitle/CreateListing.
+	-- SetEntryTitle and CreateListing are both hardware-event gated. A single
+	-- click only authorizes one protected call, so set the title on this click
+	-- and let the popup's confirm click run CreateListing as a fresh activation.
 	local name = LFGListFrame and LFGListFrame.EntryCreation and LFGListFrame.EntryCreation.Name
 	if name and name:GetText() == "" then
 		C_LFGList.SetEntryTitle(16,0)
+		LookingForGroup.show_popup(SOLO, {nop, LIST_GROUP, function()
+			solo_list_group(instance_leave)
+		end})
+		return true
 	end
 	local result = C_LFGList.CreateListing(
 	{
