@@ -4,32 +4,27 @@ local L = LibStub("AceLocale-3.0"):GetLocale("LookingForGroup")
 local C_LFGList = LookingForGroup.C_LFGList
 local ABANDON_TUTORIAL_AREA = rawget(L, "Abandon Tutorial Area") or "Abandon Tutorial Area"
 
-function LookingForGroup_Options.hardware_solo_create(instance_leave)
-	if LookingForGroup.db.profile.hardware then
-		if LFGListFrame.EntryCreation.Name:GetText() == "" then
-			C_LFGList.SetEntryTitle(16,0)
-			local running = coroutine.running()
-			local function resume()
-				coroutine.resume(running,1)
-			end
-			local function cancel()
-				coroutine.resume(running,0)
-			end
-			LookingForGroup.show_popup(SOLO,{cancel,LIST_GROUP,resume})
-			local yd = coroutine.yield()
-			if yd ~= 1 then
-				return true
-			end
-		end
-	else
-		C_LFGList.SetEntryTitle(16,0)
-	end
-	C_LFGList.CreateListing(
+local function solo_list_group(instance_leave)
+	-- Do not call C_LFGList.SetEntryTitle from addon code. It is protected on
+	-- 12.x and fires ADDON_ACTION_BLOCKED; predefined activities get their
+	-- title from the activity itself.
+	local result = C_LFGList.CreateListing(
 	{
 		activityIDs = {457},
-		requiredItemLevel = GetAverageItemLevel()-10,
-		isPrivateGroup = true
+		requiredItemLevel = GetAverageItemLevel() - 10,
+		isPrivateGroup = true,
+		playstyle = (Enum.LFGEntryPlaystyle and Enum.LFGEntryPlaystyle.None) or 0,
+		generalPlaystyle = (Enum.LFGEntryGeneralPlaystyle and Enum.LFGEntryGeneralPlaystyle.FunRelaxed) or 2,
 	})
+	if result == false then
+		if LFGListFrame.EntryCreation.Name:GetText() == "" then
+			LookingForGroup_Options.expected(LFG_LIST_MUST_HAVE_NAME)
+			LibStub("AceConfigDialog-3.0"):SelectGroup("LookingForGroup","find","s","s")
+		else
+			LookingForGroup_Options.expected(FAILED)
+		end
+		return false
+	end
 	coroutine.wrap(LookingForGroup_Options.req_main)(1)
 	if instance_leave then
 		C_Timer.After(1,function()
@@ -39,6 +34,21 @@ function LookingForGroup_Options.hardware_solo_create(instance_leave)
 		if LookingForGroup_Options.db.profile.solo_convert_to_raid then
 			C_Timer.After(1,C_PartyInfo.ConvertToRaid)
 		end
+	end
+	return true
+end
+
+function LookingForGroup_Options.solo_list_group(instance_leave)
+	return solo_list_group(instance_leave)
+end
+
+local function solo_prompt(instance_leave)
+	if LookingForGroup.db.profile.hardware and LFGListFrame.EntryCreation.Name:GetText() == "" then
+		LookingForGroup.show_popup(SOLO, {nop, LIST_GROUP, function()
+			solo_list_group(instance_leave)
+		end})
+	else
+		solo_list_group(instance_leave)
 	end
 end
 
@@ -52,9 +62,15 @@ LookingForGroup_Options:push("solo",
 		{
 			name = START_A_GROUP,
 			type = "execute",
+			dialogControl = "LFGDirectButton",
+			directClick = function()
+				if not IsInGroup() then
+					solo_prompt(false)
+				end
+			end,
 			func = function()
 				if not IsInGroup() then
-					coroutine.wrap(LookingForGroup_Options.hardware_solo_create)(false)
+					solo_prompt(false)
 				end
 			end,
 			order = 1
@@ -63,6 +79,17 @@ LookingForGroup_Options:push("solo",
 		{
 			name = INSTANCE_LEAVE,
 			type = "execute",
+			dialogControl = "LFGDirectButton",
+			directClick = function()
+				if C_LFGList.HasActiveEntryInfo() and LFGListUtil_IsEntryEmpowered() then
+					local info = C_LFGList.GetActiveEntryInfo()
+					if LookingForGroup.hasActivityID(info,457) and info.privateGroup then
+						C_PartyInfo.LeaveParty()
+					end
+				elseif IsInInstance() and not IsInGroup() then
+					solo_prompt(true)
+				end
+			end,
 			func = function()
 				if C_LFGList.HasActiveEntryInfo() and LFGListUtil_IsEntryEmpowered() then
 					local info = C_LFGList.GetActiveEntryInfo()
@@ -70,7 +97,7 @@ LookingForGroup_Options:push("solo",
 						C_PartyInfo.LeaveParty()
 					end
 				elseif IsInInstance() and not IsInGroup() then
-					coroutine.wrap(LookingForGroup_Options.hardware_solo_create)(true)
+					solo_prompt(true)
 				end
 			end,
 			order = 2,

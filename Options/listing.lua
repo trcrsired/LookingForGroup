@@ -54,13 +54,18 @@ function LookingForGroup_Options.listing(activity,playstyle,s,filters,back_list,
 			isAutoAccept = s.auto_accept,
 			isCrossFactionListing = not s.notcrossfactiongroup or nil,
 			isPrivateGroup = s.private,
-			playstyle = playstyle,
+			playstyle = playstyle or (Enum and Enum.LFGEntryPlaystyle and Enum.LFGEntryPlaystyle.None) or 0,
 			requiredDungeonScore = s.minimum_dungeon_score,
 			requiredItemLevel = s.minimum_item_level,
 			requiredPvpRating = s.minimum_pvp_score,
 		}
 		if listing == LFGList.UpdateListing then
 			listingdata = LookingForGroup.getCreateListingData(entryinfo, listingdata)
+		else
+			listingdata.generalPlaystyle = LookingForGroup.GetGeneralPlaystyle(playstyle)
+		end
+		if not listingdata.generalPlaystyle then
+			listingdata.generalPlaystyle = LookingForGroup.GetGeneralPlaystyle(listingdata.playstyle)
 		end
 		listingresult = listing(listingdata)
 	end

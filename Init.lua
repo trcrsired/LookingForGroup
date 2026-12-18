@@ -398,7 +398,7 @@ CreateListing = function(createData)
 		if type(activityIDs) == "table" then
 			activityid = activityIDs[1]
 		end
-		C_LFGList.CreateListing(activityid,
+		return C_LFGList.CreateListing(activityid,
 		createData.requiredItemLevel or 0,
 		createData.requiredHonorLevel or 0,
 		createData.isAutoAccept or false,
@@ -409,7 +409,7 @@ CreateListing = function(createData)
 		createData.playstyle,
 		createData.isCrossFactionListing)
 	else
-		C_LFGList.CreateListing(createData)
+		return C_LFGList.CreateListing(createData)
 	end
 end,
 }
@@ -563,6 +563,21 @@ function LookingForGroup.UninviteUnit(name)
 	end
 end
 
+-- 12.0 added a second, non-nilable general playstyle to listing creation.
+-- Leaving it at None makes the server reject listings; pick a sane default
+-- derived from the legacy playstyle when the caller has no explicit value.
+function LookingForGroup.GetGeneralPlaystyle(playstyle)
+	local enum = Enum and Enum.LFGEntryGeneralPlaystyle
+	if playstyle == 3 then
+		return (enum and enum.Expert) or 4
+	elseif playstyle == 2 then
+		return (enum and enum.FunRelaxed) or 2
+	elseif playstyle == 1 then
+		return (enum and enum.FunSerious) or 3
+	end
+	return (enum and enum.FunRelaxed) or 2
+end
+
 -- Build the table accepted by the current C_LFGList.CreateListing /
 -- C_LFGList.UpdateListing APIs from any older entry-shaped table.
 function LookingForGroup.getCreateListingData(info, overrides)
@@ -580,8 +595,8 @@ function LookingForGroup.getCreateListingData(info, overrides)
 		isCrossFactionListing = info.isCrossFactionListing or info.crossFactionListing,
 		isPrivateGroup = info.isPrivateGroup or info.privateGroup,
 		newPlayerFriendly = info.newPlayerFriendly,
-		playstyle = info.playstyle,
-		generalPlaystyle = info.generalPlaystyle,
+		playstyle = info.playstyle or (Enum and Enum.LFGEntryPlaystyle and Enum.LFGEntryPlaystyle.None) or 0,
+		generalPlaystyle = info.generalPlaystyle or LookingForGroup.GetGeneralPlaystyle(info.playstyle),
 		requiredDungeonScore = info.requiredDungeonScore,
 		requiredItemLevel = info.requiredItemLevel,
 		requiredPvpRating = info.requiredPvpRating,

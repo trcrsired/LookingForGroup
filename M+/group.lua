@@ -126,9 +126,6 @@ LFG_OPT:push("m+",{
 					groupID = 280
 				end
 				local hw = LFGListFrame.EntryCreation.Name:GetText() == "+"..key_level_number
-				if not hw then
-					C_LFGList.SetEntryTitle(activityID,groupID)
-				end
 				if activityID == 1250 then
 					activityID = 1247
 					groupID = 316

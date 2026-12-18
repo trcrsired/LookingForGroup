@@ -11,6 +11,13 @@ local function get_order()
 	return temp
 end
 
+local function start_list_group()
+	local profile = LookingForGroup_Options.db.profile
+	if LookingForGroup_Options.listing(profile.a.activity,profile.a.playstyle,profile.s,{"s","f"}) then
+		AceConfigDialog:SelectGroup("LookingForGroup","requests")
+	end
+end
+
 local function get_filters()
 	local recommended = LookingForGroup_Options.db.profile.recommended
 	if recommended then
@@ -876,12 +883,9 @@ LookingForGroup_Options:push("find",{
 						return LIST_GROUP
 					end,
 					type = "execute",
-					func = function()
-						local profile = LookingForGroup_Options.db.profile
-						if LookingForGroup_Options.listing(profile.a.activity,profile.a.playstyle,profile.s,{"s","f"}) then
-							AceConfigDialog:SelectGroup("LookingForGroup","requests")
-						end
-					end
+					dialogControl = "LFGDirectButton",
+					directClick = start_list_group,
+					func = start_list_group
 				},
 				s =
 				{

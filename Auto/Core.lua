@@ -103,15 +103,12 @@ function LookingForGroup.accepted(tb)
 				end
 				if hardware then
 					if LFGListFrame.EntryCreation.Name:GetText():len() == 0 then
-						C_LFGList.SetEntryTitle(16,0)
 						show_popup(text,{resume,button1,resume_1})
 						local yd = coroutine.yield()
 						if yd ~= 1 then
 							return true
 						end
 					end
-				else
-					C_LFGList.SetEntryTitle(16,0)
 				end
 			end
 		elseif secure < 0 then

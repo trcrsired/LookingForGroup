@@ -148,3 +148,93 @@ if voicechat then
 	factory("LFG_SECURE_VOICE_CHAT_EDITBOX_REFERENCE",voicechat)
 end
 factory("LFG_SECURE_SEARCH_BOX_REFERENCE",searchbox)
+
+-- AceConfigDialog runs execute callbacks inside xpcall (safecall). In 12.x
+-- that drops the hardware-event context, so protected LFG calls made from an
+-- execute option are blocked. This button widget calls the option's
+-- directClick field straight from the button's OnClick script instead.
+do
+	local AceGUI = LibStub("AceGUI-3.0")
+	local Type, Version = "LFGDirectButton", 1
+	if (AceGUI:GetWidgetVersion(Type) or 0) < Version then
+		local function Button_OnClick(frame, ...)
+			AceGUI:ClearFocus()
+			PlaySound(852)
+			local obj = frame.obj
+			local user = obj:GetUserDataTable()
+			local option = user and user.option
+			local directClick = option and option.directClick
+			if directClick then
+				directClick(option, ...)
+			else
+				obj:Fire("OnClick", ...)
+			end
+		end
+
+		local function Control_OnEnter(frame)
+			frame.obj:Fire("OnEnter")
+		end
+
+		local function Control_OnLeave(frame)
+			frame.obj:Fire("OnLeave")
+		end
+
+		local methods = {
+			["OnAcquire"] = function(self)
+				self:SetHeight(24)
+				self:SetWidth(200)
+				self:SetDisabled(false)
+				self:SetAutoWidth(false)
+				self:SetText()
+			end,
+
+			["SetText"] = function(self, text)
+				self.text:SetText(text)
+				if self.autoWidth then
+					self:SetWidth(self.text:GetStringWidth() + 30)
+				end
+			end,
+
+			["SetAutoWidth"] = function(self, autoWidth)
+				self.autoWidth = autoWidth
+				if self.autoWidth then
+					self:SetWidth(self.text:GetStringWidth() + 30)
+				end
+			end,
+
+			["SetDisabled"] = function(self, disabled)
+				self.disabled = disabled
+				if disabled then
+					self.frame:Disable()
+				else
+					self.frame:Enable()
+				end
+			end,
+		}
+
+		local function Constructor()
+			local frame = CreateFrame("Button", nil, UIParent, "UIPanelButtonTemplate")
+			frame:Hide()
+			frame:EnableMouse(true)
+			frame:SetScript("OnClick", Button_OnClick)
+			frame:SetScript("OnEnter", Control_OnEnter)
+			frame:SetScript("OnLeave", Control_OnLeave)
+			local text = frame:GetFontString()
+			text:ClearAllPoints()
+			text:SetPoint("TOPLEFT", 15, -1)
+			text:SetPoint("BOTTOMRIGHT", -15, 1)
+			text:SetJustifyV("MIDDLE")
+			local widget = {
+				text = text,
+				frame = frame,
+				type = Type,
+			}
+			for method, func in pairs(methods) do
+				widget[method] = func
+			end
+			return AceGUI:RegisterAsWidget(widget)
+		end
+
+		AceGUI:RegisterWidgetType(Type, Constructor, Version)
+	end
+end
