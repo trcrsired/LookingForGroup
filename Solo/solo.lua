@@ -1,7 +1,6 @@
 local LookingForGroup = LibStub("AceAddon-3.0"):GetAddon("LookingForGroup")
 local LookingForGroup_Options = LibStub("AceAddon-3.0"):GetAddon("LookingForGroup_Options")
 local L = LibStub("AceLocale-3.0"):GetLocale("LookingForGroup")
-local C_LFGList = LookingForGroup.C_LFGList
 local ABANDON_TUTORIAL_AREA = rawget(L, "Abandon Tutorial Area") or "Abandon Tutorial Area"
 
 local function solo_list_group(instance_leave)
@@ -43,13 +42,7 @@ function LookingForGroup_Options.solo_list_group(instance_leave)
 end
 
 local function solo_prompt(instance_leave)
-	if LookingForGroup.db.profile.hardware and LFGListFrame.EntryCreation.Name:GetText() == "" then
-		LookingForGroup.show_popup(SOLO, {nop, LIST_GROUP, function()
-			solo_list_group(instance_leave)
-		end})
-	else
-		solo_list_group(instance_leave)
-	end
+	solo_list_group(instance_leave)
 end
 
 LookingForGroup_Options:push("solo",

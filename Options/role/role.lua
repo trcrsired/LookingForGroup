@@ -120,6 +120,21 @@ local function get_order()
 	return temp
 end
 
+local function open_warmode_ui()
+	if InCombatLockdown() then
+		return
+	end
+	if PlayerSpellsUtil and PlayerSpellsUtil.OpenToClassTalentsTab then
+		PlayerSpellsUtil.OpenToClassTalentsTab()
+	elseif PlayerSpellsUtil and PlayerSpellsUtil.TogglePlayerSpellsFrame then
+		PlayerSpellsUtil.TogglePlayerSpellsFrame(PlayerSpellsUtil.FrameTabs.ClassTalents)
+	elseif TogglePlayerSpellsFrame then
+		TogglePlayerSpellsFrame(2)
+	elseif ToggleClassTalentOrSpecFrame then
+		ToggleClassTalentOrSpecFrame()
+	end
+end
+
 LookingForGroup_Options:push("role",
 {
 	name = ROLE,
@@ -161,10 +176,11 @@ LookingForGroup_Options:push("role",
 			name = function()
 				local default = C_PvP.GetWarModeRewardBonusDefault()
 				local bouns = C_PvP.GetWarModeRewardBonus()
+				local state = C_PvP.IsWarModeDesired() and "|cff00ff00ON|r" or "|cffff0000OFF|r"
 				if  default ~= bouns then
-					return PVP_LABEL_WAR_MODE.." |cff8080cc("..bouns.."%)|r"
+					return PVP_LABEL_WAR_MODE.." "..state.." |cff8080cc("..bouns.."%)|r"
 				else
-					return PVP_LABEL_WAR_MODE.." |cff00ff00("..bouns.."%)|r"
+					return PVP_LABEL_WAR_MODE.." "..state.." |cff00ff00("..bouns.."%)|r"
 				end
 			end,
 			desc = function()
@@ -177,20 +193,11 @@ LookingForGroup_Options:push("role",
 				end
 			end,
 			order = get_order(),
-			set = function()
-				if C_PvP.CanToggleWarMode(false) or C_PvP.CanToggleWarMode(true) then
-					local function notify()
-						LookingForGroup_Options.NotifyChangeIfSelected("role")
-						LookingForGroup_Options:UnregisterEvent("PLAYER_FLAGS_CHANGED")
-					end
-					LookingForGroup_Options:RegisterEvent("PLAYER_FLAGS_CHANGED",notify)
-					C_Timer.After(1,notify)
-					C_PvP.ToggleWarMode()
-				end
-			end,
-			get = C_PvP.IsWarModeDesired,
+			dialogControl = "LFGDirectButton",
+			arg = open_warmode_ui,
+			func = open_warmode_ui,
 			width = "full",
-			type = "toggle"
+			type = "execute"
 		},
 		leader =
 		{
