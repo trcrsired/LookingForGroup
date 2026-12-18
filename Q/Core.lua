@@ -142,20 +142,24 @@ local function cofunc(quest_id,secure,gp)
 					ilvl = ilvl + 0.125
 				end
 				-- Using the new CreateListing API with a table
-				C_LFGList.CreateListing({
+				return C_LFGList.CreateListing({
 					activityIDs = { activityID }, -- Wrap activityID in a table
 					requiredItemLevel = ilvl, -- Set the calculated item level
-					isAutoAccept = true -- Auto-accept enabled
+					isAutoAccept = true, -- Auto-accept enabled
+					playstyle = (Enum.LFGEntryPlaystyle and Enum.LFGEntryPlaystyle.None) or 0,
+					generalPlaystyle = (Enum.LFGEntryGeneralPlaystyle and Enum.LFGEntryGeneralPlaystyle.FunRelaxed) or 2
 					-- Fields with false or 0 values are omitted as they default to nil
 				})
 			else
 				C_LFGList.ClearCreationTextFields()
 				-- Using the new CreateListing API with a table and adding quest_id
-				C_LFGList.CreateListing({
+				return C_LFGList.CreateListing({
 					activityIDs = { activityID }, -- Wrap activityID in a table
 					requiredItemLevel = ilvl, -- Set the calculated item level
 					isAutoAccept = true, -- Auto-accept enabled
-					questID = quest_id -- Include the quest ID in this branch
+					questID = quest_id, -- Include the quest ID in this branch
+					playstyle = (Enum.LFGEntryPlaystyle and Enum.LFGEntryPlaystyle.None) or 0,
+					generalPlaystyle = (Enum.LFGEntryGeneralPlaystyle and Enum.LFGEntryGeneralPlaystyle.FunRelaxed) or 2
 					-- Fields with false or 0 values are omitted as they default to nil
 				})
 			end

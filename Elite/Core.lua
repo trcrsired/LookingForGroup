@@ -57,10 +57,12 @@ local function cofunc(npc_id,name,guid)
 		local filters = infotb.filters
 		parameterstb.create = function()
 --			C_LFGList.CreateListing(activityID,0.1,0,true,false)
-			C_LFGList.CreateListing({
+			return C_LFGList.CreateListing({
 				activityIDs = { activityID }, -- Wrap activityID in a table
 				requiredItemLevel = 0.1, -- Map to the second parameter of the old API
-				isAutoAccept = true -- Map to the fourth parameter of the old API
+				isAutoAccept = true, -- Map to the fourth parameter of the old API
+				playstyle = (Enum.LFGEntryPlaystyle and Enum.LFGEntryPlaystyle.None) or 0,
+				generalPlaystyle = (Enum.LFGEntryGeneralPlaystyle and Enum.LFGEntryGeneralPlaystyle.FunRelaxed) or 2
 				-- Fields for `false` or `0` are omitted, as they will default to `nil`
 			})
 		end
