@@ -113,7 +113,10 @@ local function scan(state,hwscan,who_already_sent)
 					end
 				end
 			end
-			if not all_player_realm then
+			if not all_player_realm or not cleu_registered then
+				-- Without CLEU registration (blocked on 12.x) there is no
+				-- point waiting for combat-log events to refine the result;
+				-- report the /who realm breakdown immediately.
 				print_result(tb,state)
 				break
 			end

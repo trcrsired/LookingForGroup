@@ -570,9 +570,14 @@ function LookingForGroup.SetDesaturation(region, desaturated)
 end
 
 -- COMBAT_LOG_EVENT and COMBAT_LOG_EVENT_UNFILTERED are restricted events as of
--- 12.0; the client errors when an addon tries to register them. Return true
+-- 12.0; the client dispatches ADDON_ACTION_FORBIDDEN even when the call is
+-- wrapped in pcall, so never attempt the registration on 12.x. Return true
 -- only when the registration was accepted so callers can fall back to polling.
 function LookingForGroup.RegisterCombatLogEvent(addon, callback)
+	local _, _, _, toc = GetBuildInfo()
+	if toc and toc >= 120000 then
+		return false
+	end
 	if not (addon and addon.RegisterEvent) then
 		return false
 	end
