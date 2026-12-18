@@ -20,6 +20,10 @@ LookingForGroup_Options:push("cr",{
 			name = L.cr_realm_scan,
 			desc = L.cr_realm_scan_desc,
 			type = "execute",
+			dialogControl = "LFGDirectButton",
+			arg = function()
+				LookingForGroup:SendMessage("LFG_ICON_RIGHT_CLICK")
+			end,
 			func = function()
 				LookingForGroup:SendMessage("LFG_ICON_RIGHT_CLICK")
 			end,
@@ -30,6 +34,10 @@ LookingForGroup_Options:push("cr",{
 			name = L.cr_realm_rand_hop,
 			desc = L.cr_realm_rand_hop_desc,
 			type = "execute",
+			dialogControl = "LFGDirectButton",
+			arg = function()
+				LookingForGroup:SendMessage("LFG_ICON_RIGHT_CLICK",0)
+			end,
 			func = function()
 				LookingForGroup:SendMessage("LFG_ICON_RIGHT_CLICK",0)
 			end,

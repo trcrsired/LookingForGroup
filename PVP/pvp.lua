@@ -31,7 +31,9 @@ local function factory(Type,framename,func,challenges)
 					HonorInset:SetPoint("TOPRIGHT",self,"TOPRIGHT",value,-25)
 					HonorInset:SetPoint("BOTTOMRIGHT",self,"BOTTOMRIGHT",value,-25)
 --					PVPQueueFrame.selection = self
-					if self==ConquestFrame then
+					if HonorInset.Update then
+						HonorInset:Update()
+					elseif self==ConquestFrame then
 						HonorInset:DisplayRatedPanel()
 					else
 						HonorInset:DisplayCasualPanel()
