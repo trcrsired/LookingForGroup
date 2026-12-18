@@ -2,6 +2,7 @@ local LookingForGroup = LibStub("AceAddon-3.0"):GetAddon("LookingForGroup")
 local LookingForGroup_Options = LibStub("AceAddon-3.0"):GetAddon("LookingForGroup_Options")
 local L = LibStub("AceLocale-3.0"):GetLocale("LookingForGroup")
 local C_LFGList = LookingForGroup.C_LFGList
+local ABANDON_TUTORIAL_AREA = rawget(L, "Abandon Tutorial Area") or "Abandon Tutorial Area"
 
 function LookingForGroup_Options.hardware_solo_create(instance_leave)
 	if LookingForGroup.db.profile.hardware then
@@ -76,7 +77,7 @@ LookingForGroup_Options:push("solo",
 		},
 		leave_adventure_journal =
 		{
-			name = L["Abandon Tutorial Area"],
+			name = ABANDON_TUTORIAL_AREA,
 			desc = "C_Tutorial.AbandonTutorialArea()",
 			type = "execute",
 			func = function()
