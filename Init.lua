@@ -237,7 +237,6 @@ function LookingForGroup.create_popup()
 			self.attached_frame:Hide()
 			self.attached_frame = nil
 		end
-		self.buttons_pool:ReleaseAll()
 		self.func_tb = nil
 	end)
 	local bgtexture = popup:CreateTexture(nil,"BACKGROUND")
@@ -249,7 +248,7 @@ function LookingForGroup.create_popup()
 	local text = popup:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 	text:SetPoint("TOP", 0, -16)
 	popup.text = text
-	popup.buttons_pool = CreateFramePool("Button",popup)
+	popup.buttons = {}
 end
 
 function LookingForGroup.show_popup(text,tb,attached_frame)
@@ -272,14 +271,20 @@ function LookingForGroup.show_popup(text,tb,attached_frame)
 		attached_frame:Show()
 	end
 	popup.func_tb = tb
-	local buttons_pool = popup.buttons_pool
-	buttons_pool:ReleaseAll()
+	local buttons = popup.buttons
 	local numtb = floor(#tb / 2) + 1
 	local width = max(max(30+popup.text:GetWidth(),320),200*numtb)
 	popup:SetSize(width,max(70,height))
 	local buttonpoint = width/(numtb+1)
+	local buttonindex = 0
 	for i=1,#tb,2 do
-		local button = buttons_pool:Acquire()
+		buttonindex = buttonindex + 1
+		local button = buttons[buttonindex]
+		if not button then
+			button = CreateFrame("Button",nil,popup)
+			buttons[buttonindex] = button
+		end
+		button:ClearAllPoints()
 		button:SetSize(130, 21)
 		button:SetNormalFontObject(GameFontNormal)
 		button:SetHighlightFontObject(GameFontHighlight)
@@ -300,6 +305,9 @@ function LookingForGroup.show_popup(text,tb,attached_frame)
 			button:SetPoint("BOTTOM",popup,"BOTTOMLEFT",((i-1)/2)*buttonpoint,8)
 		end
 		button:Show()
+	end
+	for i=buttonindex+1,#buttons do
+		buttons[i]:Hide()
 	end
 	popup:Show()
 end
