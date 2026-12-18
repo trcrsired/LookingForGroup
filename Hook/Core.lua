@@ -11,6 +11,21 @@ function Hook:OnInitialize()
 	if QuestObjectiveReleaseBlockButton_FindGroup then
 		self:SecureHook("QuestObjectiveReleaseBlockButton_FindGroup")
 	end
+	-- Current ObjectiveTracker no longer calls QuestObjectiveSetupBlockButton_FindGroup;
+	-- it only adds the built-in eye button when QuestUtil.CanCreateQuestGroup is true.
+	-- Force it on for every tracked quest so our hooked LFGListUtil_FindQuestGroup
+	-- receives the click and routes it to LookingForGroup_Q.
+	if not QuestObjectiveSetupBlockButton_FindGroup and not QuestObjectiveReleaseBlockButton_FindGroup
+		and QuestUtil and QuestUtil.CanCreateQuestGroup then
+		QuestUtil.CanCreateQuestGroup = function(questID)
+			local profile = LookingForGroup.db and LookingForGroup.db.profile
+			if profile and profile.auto_no_info_quest and C_TaskQuest
+				and not C_TaskQuest.GetQuestInfoByQuestID(questID) then
+				return false
+			end
+			return true
+		end
+	end
 
 	if LFGListUtil_FindQuestGroup then
 		self:RawHook("LFGListUtil_FindQuestGroup",true)
@@ -287,7 +302,9 @@ function Hook:QuestObjectiveReleaseBlockButton_FindGroup(block)
 end
 
 function Hook:LFGListUtil_FindQuestGroup(questID, isFromGreenEyeButton)
-	if not LookingForGroup:loadevent("LookingForGroup_Q","LFG_SECURE_QUEST_ACCEPTED",questID,isFromGreenEyeButton) then
+	-- Match the old left-click behavior of the quest eye button: search first,
+	-- then create a group if needed.
+	if not LookingForGroup:loadevent("LookingForGroup_Q","LFG_SECURE_QUEST_ACCEPTED",questID,false) then
 		LookingForGroup:Print("LookingForGroup_Q failed to load")
 	end
 end
