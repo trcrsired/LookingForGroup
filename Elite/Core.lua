@@ -55,19 +55,33 @@ local function cofunc(npc_id,name,guid)
 		local infotb = C_LFGList.GetActivityInfoTable(activityID)
 		local categoryID = infotb.categoryID
 		local filters = infotb.filters
-		parameterstb.create = function()
+		local function create_direct()
 --			C_LFGList.CreateListing(activityID,0.1,0,true,false)
-			C_LFGList.CreateListing({
+			return C_LFGList.CreateListing({
 				activityIDs = { activityID }, -- Wrap activityID in a table
 				requiredItemLevel = 0.1, -- Map to the second parameter of the old API
 				isAutoAccept = true -- Map to the fourth parameter of the old API
 				-- Fields for `false` or `0` are omitted, as they will default to `nil`
 			})
 		end
-		parameterstb.search = function()
-			C_LFGList.SetSearchToActivity(activityID)
-			return LookingForGroup.Search(categoryID,filters,0)
+		parameterstb.create = function(prepared, result)
+			if prepared then
+				return result
+			end
+			return create_direct()
 		end
+		parameterstb.create_prepare = create_direct
+		local function prepare_search()
+			C_LFGList.SetSearchToActivity(activityID)
+			LookingForGroup.StartSearch(categoryID,filters,0)
+		end
+		parameterstb.search = function(prepared)
+			if not prepared then
+				prepare_search()
+			end
+			return LookingForGroup.Search(categoryID,filters,0,nil,true)
+		end
+		parameterstb.search_prepare = prepare_search
 	end
 	if LookingForGroup.accepted(parameterstb) then
 		return

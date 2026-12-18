@@ -50,14 +50,29 @@ function LookingForGroup.accepted(tb)
 	local create_only = tb.create_only
 	local composition = tb.composition
 	local warmode_ignore = tb.warmode_ignore
+	local search_prepare = tb.search_prepare
+	local create_prepare = tb.create_prepare
 
 	local delta = profile.hardware and -1 or 0
 	local current = coroutine.running()
+	-- Protected LFG APIs cannot run inside a coroutine resumed from a click
+	-- (the client loses the hardware-event context across coroutine.resume and
+	-- reports ADDON_ACTION_BLOCKED on resume()). Run the action directly in
+	-- the button's OnClick first, then resume the coroutine with its result.
+	local pending_prepare
 	local function resume()
+		pending_prepare = nil
 		LookingForGroup.resume(current)
 	end
 	local function resume_1()
-		LookingForGroup.resume(current,1)
+		local prepare = pending_prepare
+		pending_prepare = nil
+		if prepare then
+			local results = { prepare() }
+			LookingForGroup.resume(current,1,true,results)
+		else
+			LookingForGroup.resume(current,1)
+		end
 	end	
 	local asag
 	if create == nil then
@@ -77,8 +92,9 @@ function LookingForGroup.accepted(tb)
 	end
 	local show_popup=LookingForGroup.show_popup
 	local wql = ty_pe and profile.auto_addons_wql or nil
-	local function hwe_api(editbox,text,func,clearfunc,button1,strict,creationspecial)
+	local function hwe_api(editbox,text,func,clearfunc,button1,strict,creationspecial,prepare)
 		local hardware = profile.hardware
+		local prepared, prepared_results
 		if not wql and strict then
 			if not (hardware and creationspecial) then
 				clearfunc()
@@ -90,25 +106,23 @@ function LookingForGroup.accepted(tb)
 			end
 			if wql then
 				text=text.."\n"..keyword
+				pending_prepare = prepare
 				show_popup(text,{resume},editbox)
-				if coroutine.yield() ~= 1 then
+				local yd, was_prepared, results = coroutine.yield()
+				if yd ~= 1 then
 					return true
 				end
+				prepared, prepared_results = was_prepared, results
 			else
-				if secure < 0 then
+				local name_empty = hardware and LFGListFrame.EntryCreation.Name:GetText():len() == 0
+				if secure < 0 or name_empty then
+					pending_prepare = prepare
 					show_popup(text,{resume,button1,resume_1})
-					if coroutine.yield() ~= 1 then
+					local yd, was_prepared, results = coroutine.yield()
+					if yd ~= 1 then
 						return true
 					end
-				end
-				if hardware then
-					if LFGListFrame.EntryCreation.Name:GetText():len() == 0 then
-						show_popup(text,{resume,button1,resume_1})
-						local yd = coroutine.yield()
-						if yd ~= 1 then
-							return true
-						end
-					end
+					prepared, prepared_results = was_prepared, results
 				end
 			end
 		elseif secure < 0 then
@@ -117,12 +131,19 @@ function LookingForGroup.accepted(tb)
 			else
 				text=text
 			end
+			pending_prepare = prepare
 			show_popup(text,{resume,button1,resume_1})
-			if coroutine.yield() ~= 1 then
+			local yd, was_prepared, results = coroutine.yield()
+			if yd ~= 1 then
 				return true
 			end
+			prepared, prepared_results = was_prepared, results
 		end
 		secure = delta
+		pending_prepare = nil
+		if prepared and func then
+			return nil,func(true,unpack(prepared_results or {}))
+		end
 		return nil,func()
 	end
 	local LFGListFrame = LFGListFrame
@@ -208,7 +229,7 @@ function LookingForGroup.accepted(tb)
 	SearchBox:SetScript("OnEditFocusLost",SearchBoxTemplate_OnEditFocusLost)
 	SearchBox.clearButton:SetScript("OnClick",C_LFGList.ClearSearchTextFields)
 	if not asag then
-	local error_code,count,results,iscache = hwe_api(SearchBox,name,search,C_LFGList.ClearSearchTextFields,SEARCH,true)
+	local error_code,count,results,iscache = hwe_api(SearchBox,name,search,C_LFGList.ClearSearchTextFields,SEARCH,true,nil,search_prepare)
 	if error_code or is_queueing_lfg() then
 		return true
 	end
@@ -282,7 +303,11 @@ function LookingForGroup.accepted(tb)
 						concat_tb[#concat_tb+1] = info.name
 						concat_tb[#concat_tb+1] = info.numMembers
 						concat_tb[#concat_tb+1] = info.leaderName
-						local tb = {resume,SIGN_UP,resume_1}
+						local function sign_up_direct()
+							C_LFGList.ApplyToGroup(id,tank,healer,true)
+							LookingForGroup.resume(current,1,true)
+						end
+						local tb = {resume,SIGN_UP,sign_up_direct}
 						if #results == 1 then
 							if create then
 								tb[#tb+1] = START_A_GROUP
@@ -295,7 +320,9 @@ function LookingForGroup.accepted(tb)
 						show_popup(table.concat(concat_tb,"\n"),tb)
 						local yd,applicationid = coroutine.yield()
 						if yd == 1 then
-							C_LFGList.ApplyToGroup(id,tank,healer,true)
+							if applicationid ~= true then
+								C_LFGList.ApplyToGroup(id,tank,healer,true)
+							end
 							local timer = C_Timer.NewTimer(5,resume_3)
 							Event:UnregisterEvent("PARTY_INVITE_REQUEST")
 							Auto:RegisterEvent("PARTY_INVITE_REQUEST",event_func)
@@ -309,9 +336,15 @@ function LookingForGroup.accepted(tb)
 							Event:RegisterEvent("PARTY_INVITE_REQUEST")
 							timer:Cancel()
 							if yd == 3 then
-								if hwe_api(nil,CANCEL_SIGN_UP,function()
+								local function cancel_application_direct()
 									C_LFGList.CancelApplication(id)
-								end,nop,ACCEPT) then
+								end
+								local cancel_application = function(prepared)
+									if not prepared then
+										cancel_application_direct()
+									end
+								end
+								if hwe_api(nil,CANCEL_SIGN_UP,cancel_application,nop,ACCEPT,nil,nil,cancel_application_direct) then
 									return true
 								end
 							elseif yd == "PARTY_INVITE_REQUEST" then
@@ -499,7 +532,7 @@ function LookingForGroup.accepted(tb)
 				Auto:UnregisterAllEvents()
 			end
 		end
-		return hwe_api(Name,name,create,C_LFGList.ClearCreationTextFields,START_A_GROUP,nil,true)
+		return hwe_api(Name,name,create,C_LFGList.ClearCreationTextFields,START_A_GROUP,nil,true,create_prepare)
 	end
 end
 
