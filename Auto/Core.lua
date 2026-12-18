@@ -103,12 +103,17 @@ function LookingForGroup.accepted(tb)
 				end
 				if hardware then
 					if LFGListFrame.EntryCreation.Name:GetText():len() == 0 then
+						-- SetEntryTitle works again now that popup callbacks run before
+						-- the popup is hidden (hardware-event context is preserved).
+						C_LFGList.SetEntryTitle(16,0)
 						show_popup(text,{resume,button1,resume_1})
 						local yd = coroutine.yield()
 						if yd ~= 1 then
 							return true
 						end
 					end
+				else
+					C_LFGList.SetEntryTitle(16,0)
 				end
 			end
 		elseif secure < 0 then
@@ -499,7 +504,11 @@ function LookingForGroup.accepted(tb)
 				Auto:UnregisterAllEvents()
 			end
 		end
-		return hwe_api(Name,name,create,C_LFGList.ClearCreationTextFields,START_A_GROUP,nil,true)
+		local error_code, result = hwe_api(Name,name,create,C_LFGList.ClearCreationTextFields,START_A_GROUP,nil,true)
+		if error_code or result == false then
+			return true
+		end
+		return nil, result
 	end
 end
 
