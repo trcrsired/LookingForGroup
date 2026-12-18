@@ -91,6 +91,60 @@ function LFG_OPT.do_with_completion_info(t,info,timeLimit)
 	end
 end
 
+local function mplus_create()
+		if C_LFGList.HasActiveEntryInfo() then
+			C_LFGList.RemoveListing()
+			return
+		end
+		local activityID,groupID,key_level_number =  C_LFGList.GetOwnedKeystoneActivityAndGroupAndLevel(false)
+		if not activityID then
+			LFG_OPT.expected(disable_text)
+			return
+		end
+		local mapid_fix = C_MythicPlus.GetOwnedKeystoneChallengeMapID()
+		if mapid_fix == 392 then
+			activityID = 1017
+			groupID = 281
+		elseif mapid_fix == 391 then
+			activityID = 1016
+			groupID = 280
+		end
+		local hw = LFGListFrame.EntryCreation.Name:GetText() == "+"..key_level_number
+		if activityID == 1250 then
+			activityID = 1247
+			groupID = 316
+		end
+		local function callback()
+			local activity_infotb = C_LFGList.GetActivityInfoTable(activityID)
+			local profile = LFG_OPT.db.profile
+			local a = profile.a
+			local category = a.category
+			wipe(a)
+			a.category = activity_infotb.categoryID
+			a.group = activity_infotb.groupFinderActivityGroupID
+			a.activity = activityID
+			if category ~= a.category then
+				LFG_OPT.OnProfileChanged()
+			end
+			local s = profile.s
+			local auto_accept = s.auto_accept
+			wipe(s)
+			s.auto_accept = auto_accept
+			local mplus_callbacks = LFG_OPT.mplus_callbacks
+			for i=1,#mplus_callbacks do
+				mplus_callbacks[i](profile,a,s,key_level_number)
+			end
+			s.notcrossfaction = nil
+			s.minimum_dungeon_score = C_ChallengeMode.GetOverallDungeonScore()
+			LFG_OPT.listing(a.activity,3,s,nil,{"m+"})
+		end
+		if LFG.db.profile.hardware and not hw then
+			LFG.show_popup(LFGListFrame.EntryCreation.Name:GetText(),{nop,LIST_GROUP,callback})
+		else
+			callback()
+		end
+end
+
 LFG_OPT:push("m+",{
 	name = LFG_OPT.mythic_keystone_label_name,
 	type = "group",
@@ -107,59 +161,9 @@ LFG_OPT:push("m+",{
 			end,
 			type = "execute",
 			order = 2,
-			func = function()
-				if C_LFGList.HasActiveEntryInfo() then
-					C_LFGList.RemoveListing()
-					return
-				end
-				local activityID,groupID,key_level_number =  C_LFGList.GetOwnedKeystoneActivityAndGroupAndLevel(false)
-				if not activityID then
-					LFG_OPT.expected(disable_text)
-					return
-				end
-				local mapid_fix = C_MythicPlus.GetOwnedKeystoneChallengeMapID()
-				if mapid_fix == 392 then
-					activityID = 1017
-					groupID = 281
-				elseif mapid_fix == 391 then
-					activityID = 1016
-					groupID = 280
-				end
-				local hw = LFGListFrame.EntryCreation.Name:GetText() == "+"..key_level_number
-				if activityID == 1250 then
-					activityID = 1247
-					groupID = 316
-				end
-				local function callback()
-					local activity_infotb = C_LFGList.GetActivityInfoTable(activityID)
-					local profile = LFG_OPT.db.profile
-					local a = profile.a
-					local category = a.category
-					wipe(a)
-					a.category = activity_infotb.categoryID
-					a.group = activity_infotb.groupFinderActivityGroupID
-					a.activity = activityID
-					if category ~= a.category then
-						LFG_OPT.OnProfileChanged()
-					end
-					local s = profile.s
-					local auto_accept = s.auto_accept
-					wipe(s)
-					s.auto_accept = auto_accept
-					local mplus_callbacks = LFG_OPT.mplus_callbacks
-					for i=1,#mplus_callbacks do
-						mplus_callbacks[i](profile,a,s,key_level_number)
-					end
-					s.notcrossfaction = nil
-					s.minimum_dungeon_score = C_ChallengeMode.GetOverallDungeonScore()
-					LFG_OPT.listing(a.activity,3,s,nil,{"m+"})
-				end
-				if LFG.db.profile.hardware and not hw then
-					LFG.show_popup(LFGListFrame.EntryCreation.Name:GetText(),{nop,LIST_GROUP,callback})
-				else
-					callback()
-				end
-			end
+			dialogControl = "LFGDirectButton",
+			arg = mplus_create,
+			func = mplus_create
 		},
 		reset =
 		{

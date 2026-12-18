@@ -62,54 +62,56 @@ LookingForGroup_Options.RegisterSearchPattern("cr",function(profile,a,category)
 	end
 end)
 
+local function cre_search()
+	local profile = LookingForGroup_Options.db.profile
+	local activities = C_LFGList.GetAvailableActivities()
+	local C_LFGList_GetActivityInfoExpensive = C_LFGList.GetActivityInfoExpensive
+	current_activity = nil
+	for i=1,#activities do
+		if C_LFGList_GetActivityInfoExpensive(activities[i]) then
+			current_activity = activities[i]
+			break
+		end
+	end
+	local kw
+	local category
+	local filters = 0
+	if profile.a.current_map then
+		category = profile.a.category
+		if category == nil then
+			return
+		end
+		local recommended = profile.recommended
+		if recommended then
+			filters = Enum.LFGListFilter.NotRecommended
+		elseif recommended == nil then
+			filters = Enum.LFGListFilter.Recommended
+		end
+	else
+		if not current_activity then
+			LookingForGroup_Options.expected(SPELL_FAILED_INCORRECT_AREA)
+			return
+		end
+		local activity_infotb = C_LFGList.GetActivityInfoTable(current_activity);
+		filters = activity_infotb.filters
+		category=activity_infotb.categoryID
+	end
+	coroutine.wrap(function()
+		LookingForGroup_Options.Search("LFG_OPT_CRE",
+		{"spam","cr"},category,filters,0,true,nil,{"cr"},convert_from_std,function(cre_tb)
+				return cre_tb
+		end)
+	end)()
+end
 cr.search =
 {
 	name = SEARCH,
 	type = "execute",
 	order = 5,
-	func = function()
-		local profile = LookingForGroup_Options.db.profile
-		local activities = C_LFGList.GetAvailableActivities()
-		local C_LFGList_GetActivityInfoExpensive = C_LFGList.GetActivityInfoExpensive
-		current_activity = nil
-		for i=1,#activities do
-			if C_LFGList_GetActivityInfoExpensive(activities[i]) then
-				current_activity = activities[i]
-				break
-			end
-		end
-		local kw
-		local category
-		local filters = 0
-		if profile.a.current_map then
-			category = profile.a.category
-			if category == nil then
-				return
-			end
-			local recommended = profile.recommended
-			if recommended then
-				filters = Enum.LFGListFilter.NotRecommended
-			elseif recommended == nil then
-				filters = Enum.LFGListFilter.Recommended
-			end
-		else
-			if not current_activity then
-				LookingForGroup_Options.expected(SPELL_FAILED_INCORRECT_AREA)
-				return
-			end
-			local activity_infotb = C_LFGList.GetActivityInfoTable(current_activity);
-			filters = activity_infotb.filters
-			category=activity_infotb.categoryID
-		end
-		coroutine.wrap(function()
-			LookingForGroup_Options.Search("LFG_OPT_CRE",
-			{"spam","cr"},category,filters,0,true,nil,{"cr"},convert_from_std,function(cre_tb)
-					return cre_tb
-			end)
-		end)()
-	end
+	dialogControl = "LFGDirectButton",
+	arg = cre_search,
+	func = cre_search
 }
-
 cr.category = {}
 for k,v in pairs(fd.category) do
 	cr.category[k] = v

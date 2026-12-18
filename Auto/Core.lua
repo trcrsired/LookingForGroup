@@ -140,17 +140,22 @@ function LookingForGroup.accepted(tb)
 	local searchbox_onenterpressed = SearchBoxTemplate_OnTextChanged
 	local name_onenterpressed = InputBoxInstructions_OnTextChanged
 	local await_search_result
+	local function accept_popup_and_resume()
+		resume_1()
+		local popup = LookingForGroup.popup
+		if popup and popup:IsShown() and popup.func_tb == nil then
+			popup:Hide()
+		end
+	end
 	if wql then
 		searchbox_onenterpressed = function(self)
 			if self:GetText()==keyword and LookingForGroup.popup:IsShown() then
-				LookingForGroup.popup:Hide()
-				resume_1()
+				accept_popup_and_resume()
 			end
 		end
 		name_onenterpressed = function(self)
 			if self:GetText():find(keyword) and LookingForGroup.popup:IsShown() then
-				LookingForGroup.popup:Hide()
-				resume_1()
+				accept_popup_and_resume()
 			end
 		end
 	else
@@ -179,8 +184,7 @@ function LookingForGroup.accepted(tb)
 		end
 		name_onenterpressed = function(self)
 			if self:GetText():len()==1 and LookingForGroup.popup:IsShown() then
-				LookingForGroup.popup:Hide()
-				resume_1()
+				accept_popup_and_resume()
 			end
 		end
 	end

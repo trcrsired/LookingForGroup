@@ -47,6 +47,23 @@ function LookingForGroup_Options.req_main(auto_accept,filters,back_list,LFGList,
 		}
 	}
 	local enable_filters = true
+	local function set_auto_accept(val)
+		if LFGList.Util_IsEntryEmpowered() then
+			if LFGList.CanActiveEntryUseAutoAccept() then
+				local info = LFGList.GetActiveEntryInfo()
+				LFGList.UpdateListing(LookingForGroup.getCreateListingData(info,{isAutoAccept=val}))
+			else
+				auto_accept = val
+				LookingForGroup_Options:SendMessage("LFG_APPLICANT_LIST_REFRESH")
+			end
+		end
+	end
+	local function apply_applicants()
+		LookingForGroup.resume(current,1)
+	end
+	local function delist_group()
+		LookingForGroup.resume(current,0)
+	end
 --	local whisper_text
 	if auto_accept ~= 1 then
 		LookingForGroup_Options.option_table.args.requests =
@@ -61,9 +78,9 @@ function LookingForGroup_Options.req_main(auto_accept,filters,back_list,LFGList,
 					name = APPLY,
 					type = "execute",
 					order = 1,
-					func = function()
-						LookingForGroup.resume(current,1)
-					end,
+					dialogControl = "LFGDirectButton",
+					arg = apply_applicants,
+					func = apply_applicants,
 					width = 0.667
 				},
 				delist =
@@ -71,9 +88,9 @@ function LookingForGroup_Options.req_main(auto_accept,filters,back_list,LFGList,
 					order = 2,
 					name = UNLIST_MY_GROUP,
 					type = "execute",
-					func = function()
-						LookingForGroup.resume(current,0)
-					end
+					dialogControl = "LFGDirectButton",
+					arg = delist_group,
+					func = delist_group
 				},
 				filters =
 				{
@@ -95,6 +112,8 @@ function LookingForGroup_Options.req_main(auto_accept,filters,back_list,LFGList,
 					order = 4,
 					name = LFG_LIST_AUTO_ACCEPT,
 					type = "toggle",
+					dialogControl = "LFGDirectCheckBox",
+					arg = function(val) set_auto_accept(val) end,
 					get = function()
 						if LFGList.CanActiveEntryUseAutoAccept() then
 							return LFGList.GetActiveEntryInfo().autoAccept
@@ -102,17 +121,7 @@ function LookingForGroup_Options.req_main(auto_accept,filters,back_list,LFGList,
 							return auto_accept
 						end
 					end,
-					set = function(_,val)
-						if LFGList.Util_IsEntryEmpowered() then
-							if LFGList.CanActiveEntryUseAutoAccept() then
-								local info = LFGList.GetActiveEntryInfo()
-								LFGList.UpdateListing(LookingForGroup.getCreateListingData(info,{isAutoAccept=val}))
-							else
-								auto_accept = val
-								LookingForGroup_Options:SendMessage("LFG_APPLICANT_LIST_REFRESH")
-							end
-						end
-					end,
+					set = function(_,val) set_auto_accept(val) end,
 					width = 0.667
 				} or nil,
 --[[				whisper=

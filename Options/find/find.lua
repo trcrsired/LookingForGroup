@@ -499,6 +499,8 @@ LookingForGroup_Options:push("find",{
 					order = get_order(),
 					name = SEARCH,
 					type = "execute",
+					dialogControl = "LFGDirectButton",
+					arg = LookingForGroup_Options.find_search,
 					func = LookingForGroup_Options.find_search
 				},
 				reset = 

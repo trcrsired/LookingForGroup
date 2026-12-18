@@ -76,6 +76,16 @@ local function signup_func(comment_text)
 	end
 end
 
+local function quick_join_sign_up()
+	if next(select_sup) then
+		if LookingForGroup.db.profile.role_check then
+			LFGListApplicationDialog_Show(LFGListApplicationDialog,signup_func)
+		else
+			signup_func(LookingForGroup_Options.db.profile.role_comment_text)
+		end
+	end
+end
+
 LookingForGroup_Options:push("quick_join",{
 	name = QUICK_JOIN,
 	desc = SOCIAL_QUICK_JOIN_TAB_HELP_TIP,
@@ -87,15 +97,9 @@ LookingForGroup_Options:push("quick_join",{
 			order = 1,
 			name = SIGN_UP,
 			type = "execute",
-			func = function()
-				if next(select_sup) then
-					if LookingForGroup.db.profile.role_check then
-						LFGListApplicationDialog_Show(LFGListApplicationDialog,signup_func)
-					else
-						signup_func(LookingForGroup_Options.db.profile.role_comment_text)
-					end
-				end
-			end
+			dialogControl = "LFGDirectButton",
+			arg = quick_join_sign_up,
+			func = quick_join_sign_up
 		},
 		enable =
 		{

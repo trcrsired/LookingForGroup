@@ -90,15 +90,18 @@ local function maincofunc(select_sup,auto,convert_from_custom,notpressbutton,app
 					local y,isrunning = coroutine.yield()
 					SignUpButton:SetScript("OnHide",original_onhide)
 					SignUpButton:SetScript("OnClick",original_onclick)
-					if y ~= "SignUpButton_OnHide" then
-						StaticPopupSpecial_Hide(LFGListApplicationDialog)
-					end
 					if y ~= "SignUpButton_OnClick" then
+						if y ~= "SignUpButton_OnHide" then
+							StaticPopupSpecial_Hide(LFGListApplicationDialog)
+						end
 						return
 					end
 				end
 				local leader,tank,healer,dps = GetLFGRoles()
 				applyfunc(m,tank,healer,dps)
+				if y ~= "SignUpButton_OnHide" then
+					StaticPopupSpecial_Hide(LFGListApplicationDialog)
+				end
 				gain = false
 			end
 			mapps[#mapps] = nil
@@ -116,19 +119,22 @@ local function maincofunc(select_sup,auto,convert_from_custom,notpressbutton,app
 			local y,isrunning = coroutine.yield()
 			SignUpButton:SetScript("OnHide",original_onhide)
 			SignUpButton:SetScript("OnClick",original_onclick)
-			if y ~= "SignUpButton_OnHide" then
-				StaticPopupSpecial_Hide(LFGListApplicationDialog)
-			end
 			if y == "LFG_SIGN_UP" then
 				isrunning.isrunning =true
 			end
 			if y ~= "SignUpButton_OnClick" then
+				if y ~= "SignUpButton_OnHide" then
+					StaticPopupSpecial_Hide(LFGListApplicationDialog)
+				end
 				return
 			end
 		end
 		local leader,tank,healer,dps = GetLFGRoles()
 		for i=1,#mapps do
 			applyfunc(mapps[i],tank,healer,dps)
+		end
+		if role_check then
+			StaticPopupSpecial_Hide(LFGListApplicationDialog)
 		end
 	end
 end

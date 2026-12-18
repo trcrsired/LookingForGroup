@@ -89,6 +89,7 @@ function LookingForGroup_Options.Search(dialog_control,filter_options,
 		type = "toggle",
 		width = 0.667
 	}
+	auto_sign_up.dialogControl = "LFGDirectCheckBox"
 	if hardware then
 		function auto_sign_up.get() return asup_toggle end
 		function auto_sign_up.set(t,val)
@@ -100,6 +101,7 @@ function LookingForGroup_Options.Search(dialog_control,filter_options,
 			end
 			LookingForGroup.resume(current,0)
 		end
+		auto_sign_up.arg = function(val) auto_sign_up.set(auto_sign_up,val) end
 	else
 		auto_sign_up.tristate = true
 		function auto_sign_up.get()
@@ -135,7 +137,11 @@ function LookingForGroup_Options.Search(dialog_control,filter_options,
 			event_register()
 			LookingForGroup.resume(current,0)
 		end
+		auto_sign_up.arg = function(val) auto_sign_up.set(auto_sign_up,val) end
 		event_register()
+	end
+	local function search_again()
+		LookingForGroup.resume(current,0)
 	end
 	local args =
 	{
@@ -144,6 +150,8 @@ function LookingForGroup_Options.Search(dialog_control,filter_options,
 			order = 1,
 			name = BACK,
 			type = "execute",
+			dialogControl = "LFGDirectButton",
+			arg = resume,
 			func = resume,
 			width = 0.667
 		},
@@ -152,28 +160,31 @@ function LookingForGroup_Options.Search(dialog_control,filter_options,
 			order = 2,
 			name = LFG_LIST_SEARCH_AGAIN,
 			type = "execute",
-			func = function()
-				LookingForGroup.resume(current,0)
-			end,
+			dialogControl = "LFGDirectButton",
+			arg = search_again,
+			func = search_again,
 		},
 		auto_sign_up = auto_sign_up
 	}
 	local ftrs
+	local function do_sign_up()
+		if ftrs then
+			if sign_up_coroutine then
+				if coroutine.status(sign_up_coroutine) ~= "dead" then
+					return
+				end
+			end
+			sign_up_coroutine = LookingForGroup_Options.signup_cofunc(select_sup,ftrs,convert_from_custom,false,sign_up_func)
+		end
+	end
 	local sign_up = 
 	{
 		order = 3,
 		name = SIGN_UP,
 		type = "execute",
-		func = function()
-			if ftrs then
-				if sign_up_coroutine then
-					if coroutine.status(sign_up_coroutine) ~= "dead" then
-						return
-					end
-				end
-				sign_up_coroutine = LookingForGroup_Options.signup_cofunc(select_sup,ftrs,convert_from_custom,false,sign_up_func)
-			end
-		end,
+		dialogControl = "LFGDirectButton",
+		arg = do_sign_up,
+		func = do_sign_up,
 		width = 0.667
 	}
 	local search_config_tb =
@@ -260,7 +271,6 @@ function LookingForGroup_Options.Search(dialog_control,filter_options,
 				end
 				LookingForGroup.show_popup(LFG_LIST_SEARCH_AGAIN,{[0]=BACK,resume,OKAY,function() LookingForGroup.resume(current,0) end})
 				yd,arg1,arg2,arg3,arg4,arg5=coroutine.yield()
-				LookingForGroup.popup:Hide()
 				if yd~=0 then
 					skip_yield = true
 					break

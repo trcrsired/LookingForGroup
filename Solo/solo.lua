@@ -4,9 +4,12 @@ local L = LibStub("AceLocale-3.0"):GetLocale("LookingForGroup")
 local ABANDON_TUTORIAL_AREA = rawget(L, "Abandon Tutorial Area") or "Abandon Tutorial Area"
 
 local function solo_list_group(instance_leave)
-	-- Do not call C_LFGList.SetEntryTitle from addon code. It is protected on
-	-- 12.x and fires ADDON_ACTION_BLOCKED; predefined activities get their
-	-- title from the activity itself.
+	-- This runs directly from the clickable button / popup callback, so the
+	-- hardware-event context is valid for SetEntryTitle/CreateListing.
+	local name = LFGListFrame and LFGListFrame.EntryCreation and LFGListFrame.EntryCreation.Name
+	if name and name:GetText() == "" then
+		C_LFGList.SetEntryTitle(16,0)
+	end
 	local result = C_LFGList.CreateListing(
 	{
 		activityIDs = {457},
