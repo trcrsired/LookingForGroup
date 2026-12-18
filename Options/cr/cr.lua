@@ -22,6 +22,7 @@ LookingForGroup_Options:push("cr",{
 			type = "execute",
 			dialogControl = "LFGDirectButton",
 			arg = function()
+				LookingForGroup.SendCRScanWho()
 				LookingForGroup:SendMessage("LFG_ICON_RIGHT_CLICK")
 			end,
 			func = function()

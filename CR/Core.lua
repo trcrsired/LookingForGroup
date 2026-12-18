@@ -35,13 +35,13 @@ local function print_result(tb,state)
 	end
 end
 
-local function scan(state,hwscan)
+local function scan(state,hwscan,who_already_sent)
 	local current = coroutine.running()
 	local function event_callback(...)
 		LookingForGroup.resume(current,...)
 	end
 	LookingForGroup_CR:SendMessage("LFG_CR_SCAN_START")
-	if hwscan then
+	if hwscan and not who_already_sent then
 		FriendsFrame:UnregisterEvent("WHO_LIST_UPDATE")
 		C_FriendList.SetWhoToUi(0)
 	end
@@ -73,7 +73,11 @@ local function scan(state,hwscan)
 		LookingForGroup.resume(current,2)
 	end)
 	if hwscan then
-		C_FriendList.SendWho(table.concat{"z-\"",GetRealZoneText(),"\""})
+		if not who_already_sent then
+			-- UI paths pre-send via LookingForGroup.SendCRScanWho in the
+			-- hardware click handler; this fallback is for programmatic calls.
+			pcall(C_FriendList.SendWho, table.concat{"z-\"",GetRealZoneText(),"\""})
+		end
 		LookingForGroup_CR:RegisterEvent("WHO_LIST_UPDATE",function()
 			LookingForGroup.resume(current,1)
 		end)
@@ -254,7 +258,9 @@ function LookingForGroup_CR:LFG_ICON_RIGHT_CLICK(message,r)
 	else
 		local name, t = GetInstanceInfo()
 		if t == "none" then
-			coroutine.wrap(scan)(true,true)
+			local who_sent = LookingForGroup.cr_scan_who_sent
+			LookingForGroup.cr_scan_who_sent = nil
+			coroutine.wrap(scan)(true,true,who_sent)
 		else
 			LookingForGroup:Print(INSTANCE)
 		end

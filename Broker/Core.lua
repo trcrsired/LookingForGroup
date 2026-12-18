@@ -11,6 +11,7 @@ function LDB:OnClick(button)
 		if IsControlKeyDown() or IsShiftKeyDown()  then
 			LookingForGroup:SendMessage("LFG_ICON_RIGHT_CLICK", 0)
 		else
+			LookingForGroup.SendCRScanWho()
 			LookingForGroup:SendMessage("LFG_ICON_RIGHT_CLICK")
 		end
 	elseif button == "LeftButton" then

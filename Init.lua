@@ -124,6 +124,22 @@ function LookingForGroup.resume(current,...)
 	return current_status
 end
 
+-- C_FriendList.SendWho is hardware-event restricted in 12.x. Call this
+-- directly from OnClick before dispatching LFG messages, lazy-loading the CR
+-- addon or entering the scan coroutine.
+function LookingForGroup.SendCRScanWho()
+	local _, instanceType = GetInstanceInfo()
+	if instanceType ~= "none" then
+		LookingForGroup.cr_scan_who_sent = nil
+		return false
+	end
+	FriendsFrame:UnregisterEvent("WHO_LIST_UPDATE")
+	C_FriendList.SetWhoToUi(0)
+	C_FriendList.SendWho(table.concat{"z-\"", GetRealZoneText(), "\""})
+	LookingForGroup.cr_scan_who_sent = true
+	return true
+end
+
 function LookingForGroup.Search(category,filters,preferredfilters,crossfactionlisting)
 	LookingForGroup:SendMessage("LFG_CORE_FINALIZER",0)
 	C_LFGList.Search(category,filters,preferredfilters,C_LFGList.GetLanguageSearchFilter(),crossfactionlisting)
