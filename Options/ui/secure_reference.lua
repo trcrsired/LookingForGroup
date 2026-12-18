@@ -151,8 +151,8 @@ factory("LFG_SECURE_SEARCH_BOX_REFERENCE",searchbox)
 
 -- AceConfigDialog runs execute callbacks inside xpcall (safecall). In 12.x
 -- that drops the hardware-event context, so protected LFG calls made from an
--- execute option are blocked. This button widget calls the option's
--- directClick field straight from the button's OnClick script instead.
+-- execute option are blocked. This button widget calls the option's arg
+-- function straight from the button's OnClick script instead.
 do
 	local AceGUI = LibStub("AceGUI-3.0")
 	local Type, Version = "LFGDirectButton", 1
@@ -163,9 +163,9 @@ do
 			local obj = frame.obj
 			local user = obj:GetUserDataTable()
 			local option = user and user.option
-			local directClick = option and option.directClick
-			if directClick then
-				directClick(option, ...)
+			local directClick = option and option.arg
+			if type(directClick) == "function" then
+				directClick(...)
 			else
 				obj:Fire("OnClick", ...)
 			end

@@ -63,7 +63,7 @@ LookingForGroup_Options:push("solo",
 			name = START_A_GROUP,
 			type = "execute",
 			dialogControl = "LFGDirectButton",
-			directClick = function()
+			arg = function()
 				if not IsInGroup() then
 					solo_prompt(false)
 				end
@@ -80,7 +80,7 @@ LookingForGroup_Options:push("solo",
 			name = INSTANCE_LEAVE,
 			type = "execute",
 			dialogControl = "LFGDirectButton",
-			directClick = function()
+			arg = function()
 				if C_LFGList.HasActiveEntryInfo() and LFGListUtil_IsEntryEmpowered() then
 					local info = C_LFGList.GetActiveEntryInfo()
 					if LookingForGroup.hasActivityID(info,457) and info.privateGroup then

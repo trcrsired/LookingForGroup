@@ -884,7 +884,7 @@ LookingForGroup_Options:push("find",{
 					end,
 					type = "execute",
 					dialogControl = "LFGDirectButton",
-					directClick = start_list_group,
+					arg = start_list_group,
 					func = start_list_group
 				},
 				s =
