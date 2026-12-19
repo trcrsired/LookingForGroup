@@ -11,21 +11,12 @@ function Hook:OnInitialize()
 	if QuestObjectiveReleaseBlockButton_FindGroup then
 		self:SecureHook("QuestObjectiveReleaseBlockButton_FindGroup")
 	end
-	-- Current ObjectiveTracker no longer calls QuestObjectiveSetupBlockButton_FindGroup;
-	-- it only adds the built-in eye button when QuestUtil.CanCreateQuestGroup is true.
-	-- Force it on for every tracked quest so our hooked LFGListUtil_FindQuestGroup
-	-- receives the click and routes it to LookingForGroup_Q.
-	if not QuestObjectiveSetupBlockButton_FindGroup and not QuestObjectiveReleaseBlockButton_FindGroup
-		and QuestUtil and QuestUtil.CanCreateQuestGroup then
-		QuestUtil.CanCreateQuestGroup = function(questID)
-			local profile = LookingForGroup.db and LookingForGroup.db.profile
-			if profile and profile.auto_no_info_quest and C_TaskQuest
-				and not C_TaskQuest.GetQuestInfoByQuestID(questID) then
-				return false
-			end
-			return true
-		end
-	end
+	-- Do NOT replace QuestUtil.CanCreateQuestGroup. QuestUtil is a shared
+	-- Blizzard table used while opening the world map/quest log; writing to
+	-- it taints the map canvas refresh path and blocks protected pin methods
+	-- such as SetPassThroughButtons. Let Blizzard add its built-in eye button
+	-- and rely on the LFGListUtil_FindQuestGroup hook below to route clicks to
+	-- LookingForGroup_Q.
 
 	if LFGListUtil_FindQuestGroup then
 		self:RawHook("LFGListUtil_FindQuestGroup",true)
