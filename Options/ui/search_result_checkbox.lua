@@ -295,7 +295,7 @@ local function AlignImage(self)
 	end
 end
 
-local GameTooltip = GameTooltip
+local tooltip = LookingForGroup.tooltip
 local floor = floor
 
 local function formatted_convert_sec_to_xx_xx_xx(value)
@@ -342,17 +342,17 @@ local temp_spec_concat_tb={}
 
 local function add_role(tbl,icon,n)
 	if n ~= 0 then
-		GameTooltip:AddLine(" ")
-		GameTooltip:AddDoubleLine(icon,n,nil,nil,nil,0.5,0.5,0.8)
+		tooltip:AddLine(" ")
+		tooltip:AddDoubleLine(icon,n,nil,nil,nil,0.5,0.5,0.8)
 		local GetClassInfo = GetClassInfo
 		for i=1,#tbl do
 			local v = tbl[i][1]
 			if v ~= 0 then
 				local color=classes[i]
 				if v == 1 then
-					GameTooltip:AddDoubleLine(GetClassInfo(i),nil,color.r,color.g,color.b)
+					tooltip:AddDoubleLine(GetClassInfo(i),nil,color.r,color.g,color.b)
 				else
-					GameTooltip:AddDoubleLine(GetClassInfo(i),v,color.r,color.g,color.b,color.r,color.g,color.b)
+					tooltip:AddDoubleLine(GetClassInfo(i),v,color.r,color.g,color.b,color.r,color.g,color.b)
 				end
 				local tbl2 = tbl[i][2]
 				for specIndex,speccounts in pairs(tbl2) do
@@ -366,7 +366,7 @@ local function add_role(tbl,icon,n)
 					if speccounts ~= 1 then
 						countstr = speccounts
 					end
-					GameTooltip:AddDoubleLine(table.concat(temp_spec_concat_tb),countstr,color.r,color.g,color.b,color.r,color.g,color.b)
+					tooltip:AddDoubleLine(table.concat(temp_spec_concat_tb),countstr,color.r,color.g,color.b,color.r,color.g,color.b)
 				end
 			end
 		end
@@ -693,11 +693,11 @@ end
 function LookingForGroup_Options.handle_encounters(rse,...)
 	if rse then
 		if rse[0] == nil then
-			GameTooltip:AddLine(" ")
-			GameTooltip:AddLine(#rse)
+			tooltip:AddLine(" ")
+			tooltip:AddLine(#rse)
 		end
 		for i=1,#rse do
-			GameTooltip:AddLine(rse[i],1,0,0,true)
+			tooltip:AddLine(rse[i],1,0,0,true)
 		end
 	end
 	return ...
@@ -708,38 +708,38 @@ local function add_application_info_tooltip(resultID)
 	if appStatus == "none" then
 		return
 	elseif appStatus == "applied" then
-		GameTooltip:AddLine(' ')
+		tooltip:AddLine(' ')
 		wipe(concat_tb)
 		concat_tb[#concat_tb+1] = LFG_LIST_PENDING
 		concat_tb[#concat_tb+1] = ' '
 		concat_tb[#concat_tb+1] = convert_sec_to_xx_xx_xx(appDuration)
-		GameTooltip:AddLine(table.concat(concat_tb),GREEN_FONT_COLOR.r, GREEN_FONT_COLOR.g, GREEN_FONT_COLOR.b)
+		tooltip:AddLine(table.concat(concat_tb),GREEN_FONT_COLOR.r, GREEN_FONT_COLOR.g, GREEN_FONT_COLOR.b)
 		wipe(concat_tb)
 	elseif pendingStatus == "cancelled" or appStatus == "cancelled" or appStatus == "failed" then
-		GameTooltip:AddLine(' ')
-		GameTooltip:AddLine(LFG_LIST_APP_CANCELLED,RED_FONT_COLOR.r, RED_FONT_COLOR.g, RED_FONT_COLOR.b)
+		tooltip:AddLine(' ')
+		tooltip:AddLine(LFG_LIST_APP_CANCELLED,RED_FONT_COLOR.r, RED_FONT_COLOR.g, RED_FONT_COLOR.b)
 	elseif appStatus == "declined" or appStatus == "declined_full" or appStatus == "declined_delisted" then
-		GameTooltip:AddLine(' ')
-		GameTooltip:AddLine(LFG_LIST_APP_DECLINED,RED_FONT_COLOR.r, RED_FONT_COLOR.g, RED_FONT_COLOR.b)
+		tooltip:AddLine(' ')
+		tooltip:AddLine(LFG_LIST_APP_DECLINED,RED_FONT_COLOR.r, RED_FONT_COLOR.g, RED_FONT_COLOR.b)
 	elseif appStatus == "timeout" then
-		GameTooltip:AddLine(' ')
-		GameTooltip:AddLine(LFG_LIST_APP_TIMED_OUT,RED_FONT_COLOR.r, RED_FONT_COLOR.g, RED_FONT_COLOR.b)
+		tooltip:AddLine(' ')
+		tooltip:AddLine(LFG_LIST_APP_TIMED_OUT,RED_FONT_COLOR.r, RED_FONT_COLOR.g, RED_FONT_COLOR.b)
 	elseif appStatus == "invited" then
-		GameTooltip:AddLine(' ')
-		GameTooltip:AddLine(LFG_LIST_APP_INVITED,GREEN_FONT_COLOR.r, GREEN_FONT_COLOR.g, GREEN_FONT_COLOR.b)
+		tooltip:AddLine(' ')
+		tooltip:AddLine(LFG_LIST_APP_INVITED,GREEN_FONT_COLOR.r, GREEN_FONT_COLOR.g, GREEN_FONT_COLOR.b)
 	elseif appStatus == "inviteaccepted" then
-		GameTooltip:AddLine(' ')
-		GameTooltip:AddLine(LFG_LIST_APP_INVITE_ACCEPTED,GREEN_FONT_COLOR.r, GREEN_FONT_COLOR.g, GREEN_FONT_COLOR.b)
+		tooltip:AddLine(' ')
+		tooltip:AddLine(LFG_LIST_APP_INVITE_ACCEPTED,GREEN_FONT_COLOR.r, GREEN_FONT_COLOR.g, GREEN_FONT_COLOR.b)
 	elseif appStatus == "invitedeclined" then
-		GameTooltip:AddLine(' ')
-		GameTooltip:AddLine(LFG_LIST_APP_INVITE_DECLINED,RED_FONT_COLOR.r, RED_FONT_COLOR.g, RED_FONT_COLOR.b)
+		tooltip:AddLine(' ')
+		tooltip:AddLine(LFG_LIST_APP_INVITE_DECLINED,RED_FONT_COLOR.r, RED_FONT_COLOR.g, RED_FONT_COLOR.b)
 	end
 end
 
 LookingForGroup_Options.add_application_info_tooltip = add_application_info_tooltip
 
 local function on_enter(self)
-	GameTooltip:SetOwner(self,"ANCHOR_TOPRIGHT")
+	tooltip:SetOwner(self,"ANCHOR_TOPRIGHT")
 	coroutine.wrap(LookingForGroup_Options.search_result_tooltip_coroutine)(self,self.obj:GetUserDataTable().val)
 end
 
@@ -765,14 +765,13 @@ function LookingForGroup_Options.search_result_tooltip_coroutine(frame,id,detail
 	end
 	LookingForGroup:RegisterEvent("LFG_LIST_SEARCH_RESULT_UPDATED",update_method)
 	LookingForGroup:RegisterEvent("LFG_LIST_APPLICATION_STATUS_UPDATED",update_method)
-	local GameTooltip = GameTooltip
 	local GetTime = GetTime
 	local yd = 1
 	local delta
 	local cache
-	local timeTextLeftTooltip = detail and GameTooltipTextLeft2 or GameTooltipTextLeft1
+	local timeTextLeftTooltip = detail and tooltip.TextLeft2 or tooltip.TextLeft1
 	while yd do
-		if GameTooltip:GetOwner() ~= frame then
+		if tooltip:GetOwner() ~= frame then
 			break
 		end
 		if yd == 1 then
@@ -788,24 +787,24 @@ function LookingForGroup_Options.search_result_tooltip_coroutine(frame,id,detail
 			local questID = info.questID
 			local addon
 			if cache then wipe(cache) end
-			GameTooltip:ClearLines()
+			tooltip:ClearLines()
 			if detail then
-				GameTooltip:AddLine(info.name,nil,nil,nil,true)
+				tooltip:AddLine(info.name,nil,nil,nil,true)
 			end
-			GameTooltip:AddDoubleLine(convert_sec_to_xx_xx_xx(age),id,nil,nil,nil,0.5, 0.5, 0.8,true)
+			tooltip:AddDoubleLine(convert_sec_to_xx_xx_xx(age),id,nil,nil,nil,0.5, 0.5, 0.8,true)
 			for i=1,#activityIDsInfos do
 				local activity_infotb = activityIDsInfos[i]
 				local gid = activity_infotb.groupFinderActivityGroupID
 				if gid == nil then
 					gid = "?"
 				end
-				GameTooltip:AddDoubleLine(gid,activity_infotb.activityID,nil,nil,nil,0.5, 0.5, 0.8,true)
+				tooltip:AddDoubleLine(gid,activity_infotb.activityID,nil,nil,nil,0.5, 0.5, 0.8,true)
 			end
 			if info.requiredHonorLevel ~= 0 then
-				GameTooltip:AddDoubleLine(LFG_LIST_HONOR_LEVEL_INSTR_SHORT, info.requiredHonorLevel, nil,nil,nil,  0.5, 0.5, 0.8)
+				tooltip:AddDoubleLine(LFG_LIST_HONOR_LEVEL_INSTR_SHORT, info.requiredHonorLevel, nil,nil,nil,  0.5, 0.5, 0.8)
 			end
 			if info.questID then
-				GameTooltip:AddDoubleLine(TRANSMOG_SOURCE_2,info.questID,nil,nil,nil,0.5,0.5,0.8,true)	
+				tooltip:AddDoubleLine(TRANSMOG_SOURCE_2,info.questID,nil,nil,nil,0.5,0.5,0.8,true)
 			end
 			if iLvl ~= 0 then
 				if math.floor(iLvl)~=iLvl then
@@ -815,27 +814,27 @@ function LookingForGroup_Options.search_result_tooltip_coroutine(frame,id,detail
 				addon = "Blizzard"
 			end
 			if addon then
-				GameTooltip:AddDoubleLine(ADDONS,addon,nil,nil,nil,0.5,0.5,0.8,true)
+				tooltip:AddDoubleLine(ADDONS,addon,nil,nil,nil,0.5,0.5,0.8,true)
 			end
 			if info.autoAccept then
-				GameTooltip:AddLine(LFG_LIST_AUTO_ACCEPT)
+				tooltip:AddLine(LFG_LIST_AUTO_ACCEPT)
 			end
 			if detail then
 				local voiceChat = info.voiceChat
 				if voiceChat:len()~=0 then
-					GameTooltip:AddLine(voiceChat,0,1,1,true)
+					tooltip:AddLine(voiceChat,0,1,1,true)
 				end
 				local comment = info.comment
 				if comment:len()~=0 then
-					GameTooltip:AddLine(comment,0.5,0.5,0.8,true)
+					tooltip:AddLine(comment,0.5,0.5,0.8,true)
 				end
 			end
 			local partyGUID = info.partyGUID
 			if partyGUID then
-				GameTooltip:AddLine(partyGUID,0.5,0.5,0.8,true)
+				tooltip:AddLine(partyGUID,0.5,0.5,0.8,true)
 			end
 			if info.newPlayerFriendly then
-				GameTooltip:AddLine("NEWBIE",0.5,0.5,0.8,true)
+				tooltip:AddLine("NEWBIE",0.5,0.5,0.8,true)
 			end
 			LookingForGroup_Options.tooltip_show_dungeonscore_info(info.leaderDungeonScoreInfo)
 			LookingForGroup_Options.tooltip_show_pvp_rating_info(info.leaderPvpRatingInfo)
@@ -847,7 +846,7 @@ function LookingForGroup_Options.search_result_tooltip_coroutine(frame,id,detail
 			concat_tb[#concat_tb+1] = healer
 			concat_tb[#concat_tb+1] = "/"
 			concat_tb[#concat_tb+1] = damager
-			GameTooltip:AddDoubleLine(table_concat(concat_tb),numMembers,nil,nil,nil,0.5,0.5,0.8)
+			tooltip:AddDoubleLine(table_concat(concat_tb),numMembers,nil,nil,nil,0.5,0.5,0.8)
 			add_role(tank_tb,"|T337497:16:16:0:0:64:64:0:19:22:41|t",tank)
 			add_role(healer_tb,"|T337497:16:16:0:0:64:64:20:39:1:20|t",healer)
 			add_role(damager_tb,"|T337497:16:16:0:0:64:64:20:39:22:41|t",damager)
@@ -858,15 +857,15 @@ function LookingForGroup_Options.search_result_tooltip_coroutine(frame,id,detail
 			end
 			local friendlist = LFGListSearchEntryUtil_GetFriendList(id)
 			if friendlist:len()~=0 then
-				GameTooltip:AddLine(" ")
-				GameTooltip:AddLine(friendlist,nil,nil,nil,true)
+				tooltip:AddLine(" ")
+				tooltip:AddLine(friendlist,nil,nil,nil,true)
 			end
 			if info.isDelisted then
-				GameTooltip:AddLine(" ")
-				GameTooltip:AddLine(LFG_LIST_ENTRY_DELISTED,1,0,0,true)
+				tooltip:AddLine(" ")
+				tooltip:AddLine(LFG_LIST_ENTRY_DELISTED,1,0,0,true)
 			end
 			add_application_info_tooltip(id)
-			GameTooltip:Show()
+			tooltip:Show()
 		elseif yd == 2 then
 			timeTextLeftTooltip:SetFormattedText(formatted_convert_sec_to_xx_xx_xx((GetTime()+delta)))
 		end
@@ -877,7 +876,7 @@ function LookingForGroup_Options.search_result_tooltip_coroutine(frame,id,detail
 	LookingForGroup:UnregisterEvent("LFG_LIST_APPLICATION_STATUS_UPDATED")
 	frame:SetScript("OnLeave",onleave)
 	frame:SetScript("OnEnter",onenter)
-	GameTooltip:Hide()
+	tooltip:Hide()
 	if onleave then
 		onleave(frame)
 	end

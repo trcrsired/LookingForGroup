@@ -1,4 +1,6 @@
 local LFG_OPT = LibStub("AceAddon-3.0"):GetAddon("LookingForGroup_Options")
+local LookingForGroup = LibStub("AceAddon-3.0"):GetAddon("LookingForGroup")
+local tooltip = LookingForGroup.tooltip
 local L = LibStub("AceLocale-3.0"):GetLocale("LookingForGroup")
 local order = 0
 local function get_order()
@@ -107,55 +109,55 @@ local function factory(widget_name,dungeoninfofunc,callback,style)
 				end
 				check:SetCallback("OnValueChanged",callback(check,id,control))
 				check:SetCallback("OnLeave", function(self,...)
-					GameTooltip:Hide()
+					tooltip:Hide()
 				end)
 				check:SetCallback("OnEnter", function(self,...)
-					GameTooltip:SetOwner(self.frame,"ANCHOR_TOPRIGHT")
-					GameTooltip:ClearLines()
-					GameTooltip:AddDoubleLine(name,id)
+					tooltip:SetOwner(self.frame,"ANCHOR_TOPRIGHT")
+					tooltip:ClearLines()
+					tooltip:AddDoubleLine(name,id)
 					if raidname ~= "" then
 						if raidname == name then
-							GameTooltip:AddLine(_G["PLAYER_DIFFICULTY"..subtypeID])
+							tooltip:AddLine(_G["PLAYER_DIFFICULTY"..subtypeID])
 						else
-							GameTooltip:AddLine(raidname)
+							tooltip:AddLine(raidname)
 						end
 					end
 					
 					if description ~= "" then
-						GameTooltip:AddLine(description, 0.5, 0.5, 0.8, true)
-						GameTooltip:AddLine(" ")
+						tooltip:AddLine(description, 0.5, 0.5, 0.8, true)
+						tooltip:AddLine(" ")
 					end
 					local doneToday, moneyAmount, moneyVar, experienceGained, experienceVar, numRewards, spellID = GetLFGDungeonRewards(id)
 					if maxLevel == 255 then
-						GameTooltip:AddDoubleLine(LEVEL,minLevel.."+",0.5,0.5,0.8,true)
+						tooltip:AddDoubleLine(LEVEL,minLevel.."+",0.5,0.5,0.8,true)
 					elseif minLevel == maxLevel then
 						if minLevel ~= GetMaxPlayerLevel() then
-							GameTooltip:AddDoubleLine(LEVEL,minLevel,0.5,0.5,0.8,true)
+							tooltip:AddDoubleLine(LEVEL,minLevel,0.5,0.5,0.8,true)
 						end
 					else
-						GameTooltip:AddDoubleLine(LEVEL,minLevel.."-"..maxLevel,0.5,0.5,0.8,true)
+						tooltip:AddDoubleLine(LEVEL,minLevel.."-"..maxLevel,0.5,0.5,0.8,true)
 					end
 					if ilvl then
-						GameTooltip:AddDoubleLine(ITEM_LEVEL_ABBR,ilvl, 0.5, 0.5, 0.8, true)
+						tooltip:AddDoubleLine(ITEM_LEVEL_ABBR,ilvl, 0.5, 0.5, 0.8, true)
 					end
 					if numCompletions ~= 0 then
-						GameTooltip:AddDoubleLine(isWeekly and WEEKLY or DAILY,numCompletions,0.5,0.5,0.8,true)
+						tooltip:AddDoubleLine(isWeekly and WEEKLY or DAILY,numCompletions,0.5,0.5,0.8,true)
 					end
 					if moneyAmount ~= 0 then
 						local g = math.floor(moneyAmount/10000)
 						local c = moneyAmount%10000
-						GameTooltip:AddDoubleLine(MONEY,table.concat{g,"|T237618:12:12|t",
+						tooltip:AddDoubleLine(MONEY,table.concat{g,"|T237618:12:12|t",
 																	math.floor(c/100),"|T237620:12:12|t",
 																	c%100,"|T237617:12:12|t"},0.5,0.5,0.8,true)
 					end
 					if experienceGained ~= 0 then
-						GameTooltip:AddDoubleLine(XP,experienceGained,0.5,0.5,0.8,true)
+						tooltip:AddDoubleLine(XP,experienceGained,0.5,0.5,0.8,true)
 					end
 					if numRewards ~= 0 then
 						local GetLFGDungeonRewardInfo = GetLFGDungeonRewardInfo	
 						for i=1,numRewards do
 							local name,texture,count = GetLFGDungeonRewardInfo(id,i)
-							GameTooltip:AddDoubleLine(name,count,0.5,0.5,0.8,true)
+							tooltip:AddDoubleLine(name,count,0.5,0.5,0.8,true)
 						end
 					end
 					for i = 1,LFG_ROLE_NUM_SHORTAGE_TYPES do
@@ -172,46 +174,46 @@ local function factory(widget_name,dungeoninfofunc,callback,style)
 								t[#t+1] = "|T337497:16:16:0:0:64:64:20:39:22:41|t"
 							end
 							if #t ~= 0 then
-								GameTooltip:AddDoubleLine(table.concat(t),i,nil,nil,nil,0.5,0.5,0.8,true)
+								tooltip:AddDoubleLine(table.concat(t),i,nil,nil,nil,0.5,0.5,0.8,true)
 								if money ~= 0 then
 									local g = math.floor(money/10000)
 									local c = money%10000
-									GameTooltip:AddDoubleLine(MONEY,table.concat{g,"|T237618:12:12|t",
+									tooltip:AddDoubleLine(MONEY,table.concat{g,"|T237618:12:12|t",
 																				math.floor(c/100),"|T237620:12:12|t",
 																				c%100,"|T237617:12:12|t"},0.5,0.5,0.8,true)
 								end
 								if xp ~= 0 then
-									GameTooltip:AddDoubleLine(XP,xp,0.5,0.5,0.8,true)
+									tooltip:AddDoubleLine(XP,xp,0.5,0.5,0.8,true)
 								end
 								for j=1,itemCount do
 									local name,texture,count = GetLFGDungeonShortageRewardInfo(id,i,j)
-									GameTooltip:AddDoubleLine(name,count,0.5,0.5,0.8,true)
+									tooltip:AddDoubleLine(name,count,0.5,0.5,0.8,true)
 								end
 							end
 						end
 					end
 					if isTimewalker then
-						GameTooltip:AddLine(" ")
-						GameTooltip:AddLine(LFD_TIMEWALKER_RANDOM_EXPLANATION,nil,nil,nil,true)
+						tooltip:AddLine(" ")
+						tooltip:AddLine(LFD_TIMEWALKER_RANDOM_EXPLANATION,nil,nil,nil,true)
 					end
 					local numEncounters = GetLFGDungeonNumEncounters(id)
 					if numEncounters ~= 0 then
-						GameTooltip:AddLine(" ")
-						GameTooltip:AddLine(numEncounters)
+						tooltip:AddLine(" ")
+						tooltip:AddLine(numEncounters)
 						for j = 1, numEncounters do
 							local bossName, _, isKilled = GetLFGDungeonEncounterInfo(id, j);
 							if isKilled then
-								GameTooltip:AddLine(bossName,1,0,0,true)
+								tooltip:AddLine(bossName,1,0,0,true)
 							else
-								GameTooltip:AddLine(bossName)
+								tooltip:AddLine(bossName)
 							end
 						end
 					end
 					if not IsLFGDungeonJoinable(id) then
-						GameTooltip:AddLine(" ")
-						GameTooltip:AddLine(LFGConstructDeclinedMessage(id),1,0,0,true)
+						tooltip:AddLine(" ")
+						tooltip:AddLine(LFGConstructDeclinedMessage(id),1,0,0,true)
 					end
-					GameTooltip:Show()
+					tooltip:Show()
 				end)
 				check.width = "fill"
 				self:AddChild(check)

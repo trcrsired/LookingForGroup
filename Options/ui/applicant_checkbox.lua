@@ -1,6 +1,7 @@
 local AceGUI = LibStub("AceGUI-3.0")
 local LookingForGroup = LibStub("AceAddon-3.0"):GetAddon("LookingForGroup")
 local LookingForGroup_Options = LibStub("AceAddon-3.0"):GetAddon("LookingForGroup_Options")
+local tooltip = LookingForGroup.tooltip
 local AceConfigDialog = LibStub("AceConfigDialog-3.0")
 
 local L = LibStub("AceLocale-3.0"):GetLocale("LookingForGroup")
@@ -207,11 +208,11 @@ function LookingForGroup_Options.tooltip_show_dungeonscore_info(DungeonScoreInfo
 		if DungeonScoreInfo.mapName then
 			if DungeonScoreInfo.mapName:len() ~=0 then
 				if(DungeonScoreInfo.mapScore == 0) then
-					GameTooltip:AddDoubleLine(DUNGEON_SCORE_PER_DUNGEON_NO_RATING:format(DungeonScoreInfo.mapName, DungeonScoreInfo.mapScore));
+					tooltip:AddDoubleLine(DUNGEON_SCORE_PER_DUNGEON_NO_RATING:format(DungeonScoreInfo.mapName, DungeonScoreInfo.mapScore));
 				elseif (DungeonScoreInfo.finishedSuccess) then 
-					GameTooltip:AddDoubleLine(DUNGEON_SCORE_DUNGEON_RATING:format(DungeonScoreInfo.mapName, DungeonScoreInfo.mapScore, DungeonScoreInfo.bestRunLevel));
+					tooltip:AddDoubleLine(DUNGEON_SCORE_DUNGEON_RATING:format(DungeonScoreInfo.mapName, DungeonScoreInfo.mapScore, DungeonScoreInfo.bestRunLevel));
 				else 
-					GameTooltip:AddDoubleLine(DUNGEON_SCORE_DUNGEON_RATING_OVERTIME:format(DungeonScoreInfo.mapName, DungeonScoreInfo.mapScore, DungeonScoreInfo.bestRunLevel));
+					tooltip:AddDoubleLine(DUNGEON_SCORE_DUNGEON_RATING_OVERTIME:format(DungeonScoreInfo.mapName, DungeonScoreInfo.mapScore, DungeonScoreInfo.bestRunLevel));
 				end
 			end
 		end
@@ -220,11 +221,11 @@ function LookingForGroup_Options.tooltip_show_dungeonscore_info(DungeonScoreInfo
 			if info.mapName then
 				if info.mapName:len() ~=0 then
 					if(info.mapScore == 0) then
-						GameTooltip:AddDoubleLine(DUNGEON_SCORE_PER_DUNGEON_NO_RATING:format(info.mapName, info.mapScore));
+						tooltip:AddDoubleLine(DUNGEON_SCORE_PER_DUNGEON_NO_RATING:format(info.mapName, info.mapScore));
 					elseif (info.finishedSuccess) then 
-						GameTooltip:AddDoubleLine(DUNGEON_SCORE_DUNGEON_RATING:format(info.mapName, info.mapScore, info.bestRunLevel));
+						tooltip:AddDoubleLine(DUNGEON_SCORE_DUNGEON_RATING:format(info.mapName, info.mapScore, info.bestRunLevel));
 					else 
-						GameTooltip:AddDoubleLine(DUNGEON_SCORE_DUNGEON_RATING_OVERTIME:format(info.mapName, info.mapScore, info.bestRunLevel));
+						tooltip:AddDoubleLine(DUNGEON_SCORE_DUNGEON_RATING_OVERTIME:format(info.mapName, info.mapScore, info.bestRunLevel));
 					end
 				end
 			end
@@ -236,14 +237,14 @@ function LookingForGroup_Options.tooltip_show_pvp_rating_info(pvpRatingForEntry)
 	if pvpRatingForEntry then
 		local tier = pvpRatingForEntry.tier
 		if tier then
-			GameTooltip_AddNormalLine(GameTooltip, PVP_RATING_GROUP_FINDER:format(pvpRatingForEntry.activityName, pvpRatingForEntry.rating,
+			GameTooltip_AddNormalLine(tooltip, PVP_RATING_GROUP_FINDER:format(pvpRatingForEntry.activityName, pvpRatingForEntry.rating,
 			string.format("|cff8080cc%d|r[%s]",tier,PVPUtil.GetTierName(tier))))
 		end
 		for i=1,#pvpRatingForEntry do
 			local entry = pvpRatingForEntry[i]
 			tier = entry.tier
 			if tier then
-			GameTooltip_AddNormalLine(GameTooltip, PVP_RATING_GROUP_FINDER:format(entry.activityName, entry.rating,
+			GameTooltip_AddNormalLine(tooltip, PVP_RATING_GROUP_FINDER:format(entry.activityName, entry.rating,
 			string.format("|cff8080cc%d|r[%s]",tier,PVPUtil.GetTierName(tier))))
 			end
 		end
@@ -367,14 +368,14 @@ end
 function LookingForGroup_Options:applicants_tooltip()
 	local lfg_applicant_scores = LookingForGroup_Options.lfg_applicant_scores
 	if lfg_applicant_scores then
-		local owner = GameTooltip:GetOwner()
+		local owner = tooltip:GetOwner()
 		if owner == nil then
 			return
 		end
 		local obj = owner.obj
 		local users = obj:GetUserDataTable()
 		local info = users.applicantInfo
-		GameTooltip:ClearLines()
+		tooltip:ClearLines()
 		local status
 		for i=1,#lfg_applicant_scores do
 			if lfg_applicant_scores[i](info) then
@@ -382,26 +383,26 @@ function LookingForGroup_Options:applicants_tooltip()
 			end
 		end
 		if status then
-			GameTooltip:Show()
+			tooltip:Show()
 		end
 	end
 end
 
 local function on_enter(self)
-	GameTooltip:SetOwner(self,"ANCHOR_TOPRIGHT")
+	tooltip:SetOwner(self,"ANCHOR_TOPRIGHT")
 	local onenter = self:GetScript("OnEnter")
 	self:SetScript("OnEnter", nop)
 	local onleave = self:GetScript("OnLeave")
 	self:SetScript("OnLeave",function(self)
 		self:SetScript("OnEnter",onenter)
 		self:SetScript("OnLeave",onleave)
-		GameTooltip:Hide()
+		tooltip:Hide()
 	end)
 	local users = self.obj:GetUserDataTable()
 	local applicantInfo = users.applicantInfo
 	local val = applicantInfo.applicantID
-	GameTooltip:ClearLines()
-	GameTooltip:AddDoubleLine(ID,val,nil,nil,nil,0.5,0.5,0.8)
+	tooltip:ClearLines()
+	tooltip:AddDoubleLine(ID,val,nil,nil,nil,0.5,0.5,0.8)
 	local entry = applicantInfo.activeEntryInfo
 	local activityID = LookingForGroup.getActivityIDFromInfo(entry)
 	local LFGList = applicantInfo.LFGList
@@ -430,7 +431,7 @@ local function on_enter(self)
 		local name, class, localizedClass, level, itemLevel, honorLevel, tank, healer, damage, assignedRole, relationship, dunegeonScore, pvpItemLevel, factionGroup, raceID, specID =
 		GetApplicantMemberInfo(val,i)
 		local color = CLASS_COLORS[class]
-		GameTooltip:AddDoubleLine(name,i,color.r,color.g,color.b,0.5,0.5,0.8)
+		tooltip:AddDoubleLine(name,i,color.r,color.g,color.b,0.5,0.5,0.8)
 		tooltip_show_dungeonscore_info(GetApplicantDungeonScoreForListing(val,i,activityID))
 		tooltip_show_pvp_rating_info(GetApplicantPvpRatingInfoForListing(val,i,activityID))
 		if tb then
@@ -439,7 +440,7 @@ local function on_enter(self)
 			end
 		end
 	end
-	GameTooltip:Show()
+	tooltip:Show()
 end
 
 AceGUI:RegisterWidgetType("LookingForGroup_applicant_checkbox", function()

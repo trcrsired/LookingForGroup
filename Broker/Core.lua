@@ -1,5 +1,6 @@
 local AceAddon = LibStub("AceAddon-3.0")
 local LookingForGroup = AceAddon:GetAddon("LookingForGroup")
+local tooltip = LookingForGroup.tooltip
 
 local LDB = LibStub("LibDataBroker-1.1"):NewDataObject(LFG_TITLE:gsub(" ",""),{
 	type = "data source",
@@ -22,26 +23,26 @@ function LDB:OnClick(button)
 end
 
 function LDB:OnEnter()
-	GameTooltip:SetOwner(self)
-	GameTooltip:ClearLines()
-	GameTooltip:AddLine("LookingForGroup")
+	tooltip:SetOwner(self)
+	tooltip:ClearLines()
+	tooltip:AddLine("LookingForGroup")
 	local LookingForGroup_Options = AceAddon:GetAddon("LookingForGroup_Options",true)
 	if LookingForGroup_Options and LookingForGroup_Options.Background_Timer then
-		GameTooltip:AddLine("|cff8080cc"..SEARCHING.."|r")
+		tooltip:AddLine("|cff8080cc"..SEARCHING.."|r")
 		local bg_rs = LookingForGroup_Options.Background_Result
 		if bg_rs then
-			GameTooltip:AddLine(table.concat{"|cffff00ff",KBASE_SEARCH_RESULTS,"(",bg_rs,")|r"})
+			tooltip:AddLine(table.concat{"|cffff00ff",KBASE_SEARCH_RESULTS,"(",bg_rs,")|r"})
 		end
 	end
 	local auto_is_running = LookingForGroup.auto_is_running
 	if auto_is_running then
-		GameTooltip:AddDoubleLine("AUTO",auto_is_running)
+		tooltip:AddDoubleLine("AUTO",auto_is_running)
 	end
-	GameTooltip:Show()
+	tooltip:Show()
 end
 
 function LDB:OnLeave()
-	GameTooltip:Hide()
+	tooltip:Hide()
 end
 
 LookingForGroup.LDB = LDB

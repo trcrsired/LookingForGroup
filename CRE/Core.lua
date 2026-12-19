@@ -1,5 +1,6 @@
 local AceAddon = LibStub("AceAddon-3.0")
 local LookingForGroup = AceAddon:GetAddon("LookingForGroup")
+local tooltip = LookingForGroup.tooltip
 local LookingForGroup_Options = AceAddon:GetAddon("LookingForGroup_Options")
 
 LookingForGroup_Options.RegisterSimpleFilterExpensive("cr",function(info,profile,func)
@@ -205,7 +206,7 @@ AceGUI:RegisterWidgetType("LFG_OPT_CRE",function()
 					check:SetValue(select_sup[key])
 				end)
 				check:SetCallback("OnLeave", function(self,...)
-					GameTooltip:Hide()
+					tooltip:Hide()
 				end)
 				local n = 0
 				if current_activity then
@@ -253,9 +254,9 @@ AceGUI:RegisterWidgetType("LFG_OPT_CRE",function()
 				end
 				check:SetLabel(table.concat(concat_tb))
 				check:SetCallback("OnEnter", function(self,...)
-					GameTooltip:SetOwner(self.frame,"ANCHOR_TOPRIGHT")
-					GameTooltip:ClearLines()
-					GameTooltip:AddLine(val.realm)
+					tooltip:SetOwner(self.frame,"ANCHOR_TOPRIGHT")
+					tooltip:ClearLines()
+					tooltip:AddLine(val.realm)
 					local C_LFGList_GetSearchResultInfo = C_LFGList.GetSearchResultInfo
 					local C_LFGList_GetActivityInfoTable = C_LFGList.GetActivityInfoTable
 					for i=1,#val do
@@ -276,11 +277,11 @@ AceGUI:RegisterWidgetType("LFG_OPT_CRE",function()
 								else
 									groupinfo = " "
 								end
-								GameTooltip:AddDoubleLine(groupinfo,activityname,0.5,0.5,0.8,true)
+								tooltip:AddDoubleLine(groupinfo,activityname,0.5,0.5,0.8,true)
 							end
 						end
 					end
-					GameTooltip:Show()
+					tooltip:Show()
 				end)
 				check.width = "fill"
 				self:AddChild(check)

@@ -1,5 +1,21 @@
 local LookingForGroup = LibStub("AceAddon-3.0"):NewAddon("LookingForGroup","AceEvent-3.0","AceConsole-3.0")
 
+-- Never write to Blizzard's shared GameTooltip: on 12.x that taints its fields
+-- for the rest of the session, which breaks unrelated secure UI that calls
+-- GameTooltip:GetOwner() (including action bar button updates). Use our own
+-- tooltip frame for all LookingForGroup tooltips instead.
+local LookingForGroupTooltip
+do
+	local ok, frame = pcall(CreateFrame, "GameTooltip", "LookingForGroupTooltip", UIParent, "GameTooltipTemplate")
+	if ok and frame then
+		frame:Hide()
+		LookingForGroupTooltip = frame
+	else
+		LookingForGroupTooltip = GameTooltip
+	end
+end
+LookingForGroup.tooltip = LookingForGroupTooltip
+
 local C_AddOns = C_AddOns
 if C_AddOns == nil then
 LookingForGroup.C_AddOns =
