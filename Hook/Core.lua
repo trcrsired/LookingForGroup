@@ -35,8 +35,7 @@ local function lfg_add_quest_group_button(module, block, questID)
 	end
 	local used = module.usedRightEdgeFrames
 	local key = tostring(settings) .. questID
-	local existing = used and used[key]
-	if existing and block.addedRegions and block.addedRegions[existing] ~= nil then
+	if used and used[key] then
 		return
 	end
 	block:AddRightEdgeFrame(settings, questID)
