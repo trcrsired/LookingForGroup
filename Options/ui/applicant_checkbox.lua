@@ -4,7 +4,7 @@ local LookingForGroup_Options = LibStub("AceAddon-3.0"):GetAddon("LookingForGrou
 local tooltip = LookingForGroup.tooltip
 local AceConfigDialog = LibStub("AceConfigDialog-3.0")
 
-local L = LibStub("AceLocale-3.0"):GetLocale("LookingForGroup")
+local L = LookingForGroup_Locale
 
 local function AlignImage(self)
 	local img = self.image:GetTexture()

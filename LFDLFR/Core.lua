@@ -1,7 +1,7 @@
 local LFG_OPT = LibStub("AceAddon-3.0"):GetAddon("LookingForGroup_Options")
 local LookingForGroup = LibStub("AceAddon-3.0"):GetAddon("LookingForGroup")
 local tooltip = LookingForGroup.tooltip
-local L = LibStub("AceLocale-3.0"):GetLocale("LookingForGroup")
+local L = LookingForGroup_Locale
 local order = 0
 local function get_order()
 	local temp = order

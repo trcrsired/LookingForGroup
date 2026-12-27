@@ -5,7 +5,7 @@ local LookingForGroup = AceAddon:GetAddon("LookingForGroup")
 local LookingForGroup_Options = AceAddon:GetAddon("LookingForGroup_Options")
 local wipe = wipe
 local pairs = pairs
-local L = LibStub("AceLocale-3.0"):GetLocale("LookingForGroup")
+local L = LookingForGroup_Locale
 
 local order = 0
 local function get_order()

@@ -6,7 +6,7 @@ local ENTRY_MENU
 
 local function GetSearchEntryMenu(aid)
 	if ENTRY_MENU == nil then
-		local L = LibStub("AceLocale-3.0"):GetLocale("LookingForGroup")
+		local L = LookingForGroup_Locale
 		ENTRY_MENU =
 		{
 			{

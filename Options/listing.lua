@@ -11,7 +11,7 @@ function LookingForGroup_Options.listing(activity,playstyle,s,filters,back_list,
 		end
 	else
 		if not activity then
-			local L = LibStub("AceLocale-3.0"):GetLocale("LookingForGroup")
+			local L = LookingForGroup_Locale
 			expected(format(L.must_select_xxx,LFG_LIST_ACTIVITY,START_A_GROUP))
 			LibStub("AceConfigDialog-3.0"):SelectGroup("LookingForGroup","find")
 			return

@@ -3,9 +3,7 @@
 ## Version: @project-version@
 ## Title: LookingForGroup Broker
 ## Dependencies: LookingForGroup
+## OptionalDeps: LibDataBroker-1.1
 
-#@no-lib-strip@
-Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
-#@end-no-lib-strip@
 
 Core.lua

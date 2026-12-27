@@ -84,7 +84,7 @@ function LookingForGroup_Options.Search(dialog_control,filter_options,
 	local auto_sign_up =
 	{
 		order = 4,
-		name = (LibStub("AceLocale-3.0"):GetLocale("LookingForGroup")).Auto,
+		name = LookingForGroup_Locale.Auto,
 		desc = SIGN_UP,
 		type = "toggle",
 		width = 0.667

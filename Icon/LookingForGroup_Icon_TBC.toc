@@ -5,9 +5,7 @@
 ## Version: @project-version@
 ## SavedVariablesPerCharacter: LookingForGroup_IconCharacterDB
 ## Dependencies: LookingForGroup_Broker
+## OptionalDeps: LibDataBroker-1.1, LibDBIcon-1.0
 
-#@no-lib-strip@
-Libs\LibDBIcon-1.0\lib.xml
-#@end-no-lib-strip@
 
 Core.lua

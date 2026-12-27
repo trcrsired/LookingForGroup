@@ -1,6 +1,6 @@
 local LookingForGroup = LibStub("AceAddon-3.0"):GetAddon("LookingForGroup")
 local LookingForGroup_Options = LibStub("AceAddon-3.0"):GetAddon("LookingForGroup_Options")
-local L = LibStub("AceLocale-3.0"):GetLocale("LookingForGroup")
+local L = LookingForGroup_Locale
 local ABANDON_TUTORIAL_AREA = rawget(L, "Abandon Tutorial Area") or "Abandon Tutorial Area"
 
 local function solo_list_group(instance_leave)

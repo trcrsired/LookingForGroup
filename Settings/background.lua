@@ -1,5 +1,5 @@
 local LookingForGroup_Options = LibStub("AceAddon-3.0"):GetAddon("LookingForGroup_Options")
-local L = LibStub("AceLocale-3.0"):GetLocale("LookingForGroup")
+local L = LookingForGroup_Locale
 
 LookingForGroup_Options:push_settings("background",
 {

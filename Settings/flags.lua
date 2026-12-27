@@ -4,7 +4,7 @@ if LFG.flags == nil then
 	return
 end
 local LFG_OPT = AceAddon:GetAddon("LookingForGroup_Options")
-local L = LibStub("AceLocale-3.0"):GetLocale("LookingForGroup")
+local L = LookingForGroup_Locale
 
 local duplicated_flags2_tb = {[0]=OTHER}
 local flags2 = LFG.flags[2]

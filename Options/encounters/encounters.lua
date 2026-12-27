@@ -1,5 +1,5 @@
 local LFG_OPT = LibStub("AceAddon-3.0"):GetAddon("LookingForGroup_Options")
---local L = LibStub("AceLocale-3.0"):GetLocale("LookingForGroup")
+--local L = LookingForGroup_Locale
 local instance_tb = {}
 
 function LFG_OPT.generate_encounters_table(groupid, instancetb)

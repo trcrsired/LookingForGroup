@@ -1,6 +1,9 @@
 package-as: LookingForGroup
+enable-nolib-creation: yes
 
 externals:
+  Broker/Libs/LibDataBroker-1.1: https://github.com/trcrsired/wow-addon-libs.git/LibDataBroker-1.1
+  Icon/Libs/LibDBIcon-1.0: https://github.com/trcrsired/wow-addon-libs.git/LibDBIcon-1.0
   Libs/LibStub: https://github.com/WoWUIDev/Ace3.git/LibStub
   Libs/CallbackHandler-1.0: https://github.com/WoWUIDev/Ace3.git/CallbackHandler-1.0
   Libs/AceAddon-3.0: https://github.com/WoWUIDev/Ace3.git/AceAddon-3.0
@@ -12,7 +15,6 @@ externals:
   Hook/Libs/AceHook-3.0: https://github.com/WoWUIDev/Ace3.git/AceHook-3.0
   Settings/Libs/AceConfig-3.0: https://github.com/WoWUIDev/Ace3.git/AceConfig-3.0
   Settings/Libs/AceGUI-3.0: https://github.com/WoWUIDev/Ace3.git/AceGUI-3.0
-  Settings/Libs/AceLocale-3.0: https://github.com/WoWUIDev/Ace3.git/AceLocale-3.0
   Settings/Libs/AceDBOptions-3.0: https://github.com/WoWUIDev/Ace3.git/AceDBOptions-3.0
 
 move-folders:
