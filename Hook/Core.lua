@@ -52,20 +52,20 @@ local function lfg_add_quest_group_button(module, block, questID)
 	end
 end
 
-local function lfg_hook_tracker_mixin(mixin, method, block_getter)
-	if type(mixin) ~= "table" or type(mixin[method]) ~= "function" then
+local function lfg_hook_tracker_target(target, method, block_getter)
+	if not target or type(target[method]) ~= "function" then
 		return
 	end
-	local hooked = objective_tracker_hooked[mixin]
+	local hooked = objective_tracker_hooked[target]
 	if not hooked then
 		hooked = {}
-		objective_tracker_hooked[mixin] = hooked
+		objective_tracker_hooked[target] = hooked
 	end
 	if hooked[method] then
 		return
 	end
 	hooked[method] = true
-	hooksecurefunc(mixin, method, function(module, arg)
+	hooksecurefunc(target, method, function(module, arg)
 		local block, questID = block_getter(module, arg)
 		if block and questID then
 			lfg_add_quest_group_button(module, block, questID)
@@ -73,26 +73,41 @@ local function lfg_hook_tracker_mixin(mixin, method, block_getter)
 	end)
 end
 
-local function install_objective_tracker_hooks()
-	lfg_hook_tracker_mixin(QuestObjectiveTrackerMixin, "UpdateSingle", function(module, quest)
-		local questID = quest and quest.GetID and quest:GetID()
-		if not questID then
-			return
-		end
-		return module:GetExistingBlock(questID), questID
-	end)
-	lfg_hook_tracker_mixin(CampaignQuestObjectiveTrackerMixin, "UpdateSingle", function(module, quest)
-		local questID = quest and quest.GetID and quest:GetID()
-		if not questID then
-			return
-		end
-		return module:GetExistingBlock(questID), questID
-	end)
-	local function bonus_block(module, block)
-		return block, block and block.id
+local function quest_block_getter(module, quest)
+	local questID = quest and quest.GetID and quest:GetID()
+	if not questID then
+		return
 	end
-	lfg_hook_tracker_mixin(BonusObjectiveTrackerMixin, "SetUpQuestBlock", bonus_block)
-	lfg_hook_tracker_mixin(WorldQuestObjectiveTrackerMixin, "SetUpQuestBlock", bonus_block)
+	return module:GetExistingBlock(questID), questID
+end
+
+local function bonus_block_getter(module, block)
+	return block, block and block.id
+end
+
+local function install_objective_tracker_hooks()
+	for _, mixin in ipairs({ QuestObjectiveTrackerMixin, CampaignQuestObjectiveTrackerMixin }) do
+		lfg_hook_tracker_target(mixin, "UpdateSingle", quest_block_getter)
+	end
+	for _, mixin in ipairs({ BonusObjectiveTrackerMixin, WorldQuestObjectiveTrackerMixin }) do
+		lfg_hook_tracker_target(mixin, "SetUpQuestBlock", bonus_block_getter)
+	end
+
+	-- XML frames copy mixin methods onto the frame when Blizzard's addon
+	-- loads, which usually happens before user addons. Hook the live frame
+	-- instances too so the post-hooks actually intercept layout.
+	for _, frame in ipairs({
+		QuestObjectiveTracker,
+		CampaignQuestObjectiveTracker,
+	}) do
+		lfg_hook_tracker_target(frame, "UpdateSingle", quest_block_getter)
+	end
+	for _, frame in ipairs({
+		BonusObjectiveTracker,
+		WorldQuestObjectiveTracker,
+	}) do
+		lfg_hook_tracker_target(frame, "SetUpQuestBlock", bonus_block_getter)
+	end
 end
 
 local function start_objective_tracker_installer()
@@ -109,7 +124,6 @@ local function start_objective_tracker_installer()
 		end
 		install_objective_tracker_hooks()
 		if event == "PLAYER_LOGIN" then
-			self:UnregisterEvent("ADDON_LOADED")
 			self:UnregisterEvent("PLAYER_LOGIN")
 		end
 	end)
