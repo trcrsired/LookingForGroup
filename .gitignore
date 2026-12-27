@@ -1,3 +1,4 @@
 .vscode/settings.json
 Settings/.vscode/settings.json
 release.sh
+.release/
