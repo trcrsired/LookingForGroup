@@ -31,7 +31,7 @@ local function lfg_add_quest_group_button(module, block, questID)
 		return
 	end
 	local settings = module.findGroupButtonSettings
-	if not settings or type(block.AddRightEdgeFrame) ~= "function" then
+	if not settings or type(module.GetRightEdgeFrame) ~= "function" then
 		return
 	end
 	local used = module.usedRightEdgeFrames
@@ -40,9 +40,29 @@ local function lfg_add_quest_group_button(module, block, questID)
 	if existing and block.addedRegions and block.addedRegions[existing] ~= nil then
 		return
 	end
-	block:AddRightEdgeFrame(settings, questID)
-	-- The block's text was already anchored before our post-hook ran; shift it
-	-- left by the newly added button width just like Blizzard's own early path.
+
+	-- This runs after Blizzard's UpdateSingle/SetUpQuestBlock has already
+	-- populated the block, so block:AddRightEdgeFrame's AdjustRightEdgeOffset
+	-- assertion (which requires no lastRegion yet) cannot be used. Acquire /
+	-- anchor the pooled frame through the same fields manually instead.
+	local frame = module:GetRightEdgeFrame(settings, questID)
+	frame:ClearAllPoints()
+	local spacing = module.rightEdgeFrameSpacing or 0
+	if block.rightEdgeFrame then
+		frame:SetPoint("RIGHT", block.rightEdgeFrame, "LEFT", -spacing, 0)
+	else
+		frame:SetPoint("TOPRIGHT", block, settings.offsetX, settings.offsetY)
+		block.rightEdgeOffset = block.rightEdgeOffset + settings.offsetX
+	end
+	if frame.SetUp then
+		frame:SetUp(questID)
+	end
+	block.rightEdgeFrame = frame
+	block.rightEdgeOffset = block.rightEdgeOffset - frame:GetWidth() - spacing
+	if block.OnAddedRegion then
+		block:OnAddedRegion(frame, true)
+	end
+	-- Shift already-created header/objective text left for the new button.
 	if block.HeaderText then
 		block.HeaderText:SetPoint("RIGHT", block.rightEdgeOffset, 0)
 	end
