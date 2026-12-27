@@ -3,6 +3,118 @@ local Hook = LookingForGroup:NewModule("Hook","AceHook-3.0")
 
 local getActivityIDsInTable = LookingForGroup.getActivityIDsInTable
 
+-- Blizzard's 12.x ObjectiveTracker only adds the green quest eye button when
+-- QuestUtil.CanCreateQuestGroup(questID) returns true (which is driven by
+-- C_LFGList.CanCreateQuestGroup). LookingForGroup supports more quests, so add
+-- Blizzard's own QuestObjectiveFindGroupButton after the tracker lays out a
+-- block when that API says no. We must not replace QuestUtil.CanCreateQuestGroup
+-- itself: writing to the shared QuestUtil table taints the world-map refresh
+-- path and blocks protected map pin updates.
+local objective_tracker_hooked = setmetatable({}, { __mode = "k" })
+local objective_tracker_installer
+
+local function lfg_wants_quest_group_button(questID)
+	if not questID then
+		return false
+	end
+	local profile = LookingForGroup.db and LookingForGroup.db.profile
+	if profile and profile.auto_no_info_quest and C_TaskQuest
+		and not C_TaskQuest.GetQuestInfoByQuestID(questID) then
+		return false
+	end
+	return true
+end
+
+local function lfg_add_quest_group_button(module, block, questID)
+	if not module or not block or not lfg_wants_quest_group_button(questID) then
+		return
+	end
+	local settings = module.findGroupButtonSettings
+	if not settings or type(block.AddRightEdgeFrame) ~= "function" then
+		return
+	end
+	local used = module.usedRightEdgeFrames
+	local key = tostring(settings) .. questID
+	if used and used[key] then
+		return
+	end
+	block:AddRightEdgeFrame(settings, questID)
+	-- The block's text was already anchored before our post-hook ran; shift it
+	-- left by the newly added button width just like Blizzard's own early path.
+	if block.HeaderText then
+		block.HeaderText:SetPoint("RIGHT", block.rightEdgeOffset, 0)
+	end
+	if block.ForEachUsedLine then
+		block:ForEachUsedLine(function(line)
+			line:SetPoint("RIGHT", block.rightEdgeOffset, 0)
+		end)
+	end
+end
+
+local function lfg_hook_tracker_mixin(mixin, method, block_getter)
+	if type(mixin) ~= "table" or type(mixin[method]) ~= "function" then
+		return
+	end
+	local hooked = objective_tracker_hooked[mixin]
+	if not hooked then
+		hooked = {}
+		objective_tracker_hooked[mixin] = hooked
+	end
+	if hooked[method] then
+		return
+	end
+	hooked[method] = true
+	hooksecurefunc(mixin, method, function(module, arg)
+		local block, questID = block_getter(module, arg)
+		if block and questID then
+			lfg_add_quest_group_button(module, block, questID)
+		end
+	end)
+end
+
+local function install_objective_tracker_hooks()
+	lfg_hook_tracker_mixin(QuestObjectiveTrackerMixin, "UpdateSingle", function(module, quest)
+		local questID = quest and quest.GetID and quest:GetID()
+		if not questID then
+			return
+		end
+		return module:GetExistingBlock(questID), questID
+	end)
+	lfg_hook_tracker_mixin(CampaignQuestObjectiveTrackerMixin, "UpdateSingle", function(module, quest)
+		local questID = quest and quest.GetID and quest:GetID()
+		if not questID then
+			return
+		end
+		return module:GetExistingBlock(questID), questID
+	end)
+	local function bonus_block(module, block)
+		return block, block and block.id
+	end
+	lfg_hook_tracker_mixin(BonusObjectiveTrackerMixin, "SetUpQuestBlock", bonus_block)
+	lfg_hook_tracker_mixin(WorldQuestObjectiveTrackerMixin, "SetUpQuestBlock", bonus_block)
+end
+
+local function start_objective_tracker_installer()
+	if objective_tracker_installer then
+		return
+	end
+	local f = CreateFrame("Frame")
+	objective_tracker_installer = f
+	f:RegisterEvent("ADDON_LOADED")
+	f:RegisterEvent("PLAYER_LOGIN")
+	f:SetScript("OnEvent", function(self, event, addonName)
+		if event == "ADDON_LOADED" and addonName ~= "Blizzard_ObjectiveTracker" then
+			return
+		end
+		install_objective_tracker_hooks()
+		if event == "PLAYER_LOGIN" then
+			self:UnregisterEvent("ADDON_LOADED")
+			self:UnregisterEvent("PLAYER_LOGIN")
+		end
+	end)
+	install_objective_tracker_hooks()
+end
+
 function Hook:OnInitialize()
 	if WOW_PROJECT_ID == 1 or LE_EXPANSION_LEVEL_CURRENT >= 6 then
 	if QuestObjectiveSetupBlockButton_FindGroup then
@@ -21,6 +133,7 @@ function Hook:OnInitialize()
 	if LFGListUtil_FindQuestGroup then
 		self:RawHook("LFGListUtil_FindQuestGroup",true)
 	end
+	start_objective_tracker_installer()
 	local disable_pve_frame = LookingForGroup.disable_pve_frame
 	if disable_pve_frame == nop then
 		if QueueStatusDropDown_AddLFGListButtons then
