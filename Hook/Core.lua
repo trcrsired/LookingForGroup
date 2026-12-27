@@ -12,6 +12,7 @@ local getActivityIDsInTable = LookingForGroup.getActivityIDsInTable
 -- path and blocks protected map pin updates.
 local objective_tracker_hooked = setmetatable({}, { __mode = "k" })
 local objective_tracker_installer
+local objective_tracker_scan_pending = {}
 
 local function lfg_wants_quest_group_button(questID)
 	if not questID then
@@ -35,7 +36,8 @@ local function lfg_add_quest_group_button(module, block, questID)
 	end
 	local used = module.usedRightEdgeFrames
 	local key = tostring(settings) .. questID
-	if used and used[key] then
+	local existing = used and used[key]
+	if existing and block.addedRegions and block.addedRegions[existing] ~= nil then
 		return
 	end
 	block:AddRightEdgeFrame(settings, questID)
@@ -51,47 +53,92 @@ local function lfg_add_quest_group_button(module, block, questID)
 	end
 end
 
-local function lfg_hook_tracker_mixin(mixin, method, block_getter)
-	if type(mixin) ~= "table" or type(mixin[method]) ~= "function" then
+local function lfg_refresh_quest_eyes()
+	for _, module in ipairs({
+		QuestObjectiveTracker,
+		CampaignQuestObjectiveTracker,
+		BonusObjectiveTracker,
+		WorldQuestObjectiveTracker,
+	}) do
+		if module and type(module.EnumerateActiveBlocks) == "function" then
+			module:EnumerateActiveBlocks(function(block)
+				if block and block.id then
+					lfg_add_quest_group_button(module, block, block.id)
+				end
+			end)
+		end
+	end
+end
+
+local function lfg_schedule_quest_eye_scan(delay)
+	delay = delay or 0
+	if objective_tracker_scan_pending[delay] then
 		return
 	end
-	local hooked = objective_tracker_hooked[mixin]
+	objective_tracker_scan_pending[delay] = true
+	C_Timer.After(delay, function()
+		objective_tracker_scan_pending[delay] = nil
+		lfg_refresh_quest_eyes()
+	end)
+end
+
+local function lfg_hook_tracker_target(target, method, block_getter)
+	if not target or type(target[method]) ~= "function" then
+		return
+	end
+	local hooked = objective_tracker_hooked[target]
 	if not hooked then
 		hooked = {}
-		objective_tracker_hooked[mixin] = hooked
+		objective_tracker_hooked[target] = hooked
 	end
 	if hooked[method] then
 		return
 	end
 	hooked[method] = true
-	hooksecurefunc(mixin, method, function(module, arg)
+	hooksecurefunc(target, method, function(module, arg)
 		local block, questID = block_getter(module, arg)
 		if block and questID then
 			lfg_add_quest_group_button(module, block, questID)
 		end
+		lfg_schedule_quest_eye_scan(0)
 	end)
 end
 
-local function install_objective_tracker_hooks()
-	lfg_hook_tracker_mixin(QuestObjectiveTrackerMixin, "UpdateSingle", function(module, quest)
-		local questID = quest and quest.GetID and quest:GetID()
-		if not questID then
-			return
-		end
-		return module:GetExistingBlock(questID), questID
-	end)
-	lfg_hook_tracker_mixin(CampaignQuestObjectiveTrackerMixin, "UpdateSingle", function(module, quest)
-		local questID = quest and quest.GetID and quest:GetID()
-		if not questID then
-			return
-		end
-		return module:GetExistingBlock(questID), questID
-	end)
-	local function bonus_block(module, block)
-		return block, block and block.id
+local function quest_block_getter(module, quest)
+	local questID = quest and quest.GetID and quest:GetID()
+	if not questID then
+		return
 	end
-	lfg_hook_tracker_mixin(BonusObjectiveTrackerMixin, "SetUpQuestBlock", bonus_block)
-	lfg_hook_tracker_mixin(WorldQuestObjectiveTrackerMixin, "SetUpQuestBlock", bonus_block)
+	return module:GetExistingBlock(questID), questID
+end
+
+local function bonus_block_getter(module, block)
+	return block, block and block.id
+end
+
+local function install_objective_tracker_hooks()
+	for _, mixin in ipairs({ QuestObjectiveTrackerMixin, CampaignQuestObjectiveTrackerMixin }) do
+		lfg_hook_tracker_target(mixin, "UpdateSingle", quest_block_getter)
+	end
+	for _, mixin in ipairs({ BonusObjectiveTrackerMixin, WorldQuestObjectiveTrackerMixin }) do
+		lfg_hook_tracker_target(mixin, "SetUpQuestBlock", bonus_block_getter)
+	end
+
+	-- XML frames copy mixin methods onto the frame when Blizzard's addon
+	-- loads, which usually happens before user addons. Hook the live frame
+	-- instances too so the post-hooks actually intercept layout.
+	for _, frame in ipairs({
+		QuestObjectiveTracker,
+		CampaignQuestObjectiveTracker,
+	}) do
+		lfg_hook_tracker_target(frame, "UpdateSingle", quest_block_getter)
+	end
+	for _, frame in ipairs({
+		BonusObjectiveTracker,
+		WorldQuestObjectiveTracker,
+	}) do
+		lfg_hook_tracker_target(frame, "SetUpQuestBlock", bonus_block_getter)
+	end
 end
 
 local function start_objective_tracker_installer()
@@ -100,19 +147,33 @@ local function start_objective_tracker_installer()
 	end
 	local f = CreateFrame("Frame")
 	objective_tracker_installer = f
-	f:RegisterEvent("ADDON_LOADED")
-	f:RegisterEvent("PLAYER_LOGIN")
-	f:SetScript("OnEvent", function(self, event, addonName)
-		if event == "ADDON_LOADED" and addonName ~= "Blizzard_ObjectiveTracker" then
+	for _, event in ipairs({
+		"ADDON_LOADED",
+		"PLAYER_LOGIN",
+		"PLAYER_ENTERING_WORLD",
+		"QUEST_LOG_UPDATE",
+		"QUEST_WATCH_LIST_CHANGED",
+		"QUEST_ACCEPTED",
+		"QUEST_REMOVED",
+		"QUEST_TURNED_IN",
+		"SUPER_TRACKING_CHANGED",
+	}) do
+		f:RegisterEvent(event)
+	end
+	f:SetScript("OnEvent", function(self, event, arg1)
+		if event == "ADDON_LOADED" and arg1 ~= "Blizzard_ObjectiveTracker" then
 			return
 		end
-		install_objective_tracker_hooks()
-		if event == "PLAYER_LOGIN" then
-			self:UnregisterEvent("ADDON_LOADED")
-			self:UnregisterEvent("PLAYER_LOGIN")
+		if event == "ADDON_LOADED" or event == "PLAYER_LOGIN" or event == "PLAYER_ENTERING_WORLD" then
+			install_objective_tracker_hooks()
 		end
+		-- ObjectiveTracker and VoiceOver both update on these events; run after
+		-- their frame layout / button cleanup completes.
+		lfg_schedule_quest_eye_scan(0)
+		lfg_schedule_quest_eye_scan(0.75)
 	end)
 	install_objective_tracker_hooks()
+	lfg_schedule_quest_eye_scan(0)
 end
 
 function Hook:OnInitialize()
