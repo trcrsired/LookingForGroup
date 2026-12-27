@@ -1,3 +1,4 @@
+-- CurseForge release build trigger
 local LookingForGroup = LibStub("AceAddon-3.0"):NewAddon("LookingForGroup","AceEvent-3.0","AceConsole-3.0")
 
 -- Never write to Blizzard's shared GameTooltip: on 12.x that taints its fields
